@@ -220,10 +220,19 @@ export default function LeagueTable({
                     <td className={cell}>{team.won}</td>
                     <td className={cell}>{team.draw}</td>
                     <td className={cell}>{team.lost}</td>
+                    <td
+                      className={`px-1 py-2 text-center font-bold text-gray-700 dark:text-white`}
+                    >
+                      {team.points}
+                    </td>
                     <td className={cell}>{team.goalsFor}</td>
                     <td className={cell}>{team.goalsAgainst}</td>
-                    <td className={cell}>{team.goalDifference}</td>
-                    <td className={cell}>{team.points}</td>
+                    <td className={cell}>
+                      <>
+                        {team.goalDifference > 0 ? "+" : ""}
+                        {team.goalDifference}
+                      </>
+                    </td>
                     <td className="flex justify-center gap-[2px] px-1 py-2">
                       {renderForm(team.form)}
                     </td>

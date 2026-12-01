@@ -378,6 +378,9 @@ const TeamTable = ({
                   <td className="px-1 py-2 text-center text-black dark:text-gray-200">
                     {team.lost}
                   </td>
+                  <td className="px-1 py-2 text-center font-bold text-black dark:text-white">
+                    {team.points}
+                  </td>
                   <td className="px-1 py-1 text-center text-black dark:text-gray-200">
                     {team.goalsFor}
                   </td>
@@ -385,10 +388,10 @@ const TeamTable = ({
                     {team.goalsAgainst}
                   </td>
                   <td className="px-1 py-1 text-center text-black dark:text-gray-200">
-                    {team.goalDifference}
-                  </td>
-                  <td className="px-1 py-2 text-center text-black dark:text-gray-200">
-                    {team.points}
+                    <>
+                      {team.goalDifference > 0 ? "+" : ""}
+                      {team.goalDifference}
+                    </>
                   </td>
                   <td className="px-1 py-2 justify-center gap-[2px] flex">
                     {renderForm(team.form)}

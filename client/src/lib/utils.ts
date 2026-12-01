@@ -247,10 +247,10 @@ export const HEADER_CONFIG = [
   { label: "W", key: "won" },
   { label: "D", key: "draw" },
   { label: "L", key: "lost" },
+  { label: "Pts", key: "points" },
   { label: "GF", key: "goalsFor" },
   { label: "GA", key: "goalsAgainst" },
   { label: "GD", key: "goalDifference" },
-  { label: "Pts", key: "points" },
   { label: "Form", key: "form" },
 ];
 
