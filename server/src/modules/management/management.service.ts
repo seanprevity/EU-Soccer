@@ -59,6 +59,13 @@ const fromExcludedOrKeep = (column: AnyPgColumn) =>
 
 // NOTE: RUN UPDATEMATCHSERVICE FIRST THEN UPDATESTANDINGSSERVICE
 
+// The season a kickoff belongs to: seasons run August to July and are named by their starting year
+function seasonOfKickoff(date: Date): string {
+  const year = date.getUTCFullYear();
+  const isAugustOrLater = date.getUTCMonth() >= 7; // months are 0-based, so 7 = August
+  return String(isAugustOrLater ? year : year - 1);
+}
+
 // adds next 10 days of upcoming matches to table
 export const updateFutureMatchesService = async (
   competition: string,
@@ -122,9 +129,15 @@ export const updateFutureMatchesService = async (
                   awayTeam: away,
                   matchDate: date.toISOString(),
                   league: league,
+                  season: seasonOfKickoff(date),
                 })
                 .onConflictDoUpdate({
-                  target: [upcomingMatches.homeTeam, upcomingMatches.awayTeam],
+                  target: [
+                    upcomingMatches.league,
+                    upcomingMatches.season,
+                    upcomingMatches.homeTeam,
+                    upcomingMatches.awayTeam,
+                  ],
                   set: { matchDate: date.toISOString() },
                 });
             },
@@ -538,7 +551,12 @@ export const updateStandingsService = async (
             .insert(standings)
             .values(rows)
             .onConflictDoUpdate({
-              target: [standings.name, standings.season, standings.type],
+              target: [
+                standings.league,
+                standings.name,
+                standings.season,
+                standings.type,
+              ],
               set: {
                 position: fromExcluded(standings.position),
                 played: fromExcluded(standings.played),

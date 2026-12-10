@@ -130,6 +130,7 @@ export const upcomingMatches = pgTable(
     awayTeam: text("AwayTeam").notNull(),
     league: text("League").notNull(),
     lineups: jsonb("lineups").$type<MatchLineups>(),
+    season: text("season").notNull(),
   },
   (table) => [
     foreignKey({
@@ -147,7 +148,12 @@ export const upcomingMatches = pgTable(
       foreignColumns: [leagues.name],
       name: "upcoming_matches_League_fkey",
     }).onUpdate("cascade"),
-    unique("upcomingMatches_teams_key").on(table.homeTeam, table.awayTeam),
+    unique("upcomingMatches_league_season_teams_key").on(
+      table.league,
+      table.season,
+      table.homeTeam,
+      table.awayTeam,
+    ),
     publicReadPolicy(),
     serviceRoleWritePolicy(),
   ],
@@ -273,7 +279,8 @@ export const standings = pgTable(
     })
       .onUpdate("cascade")
       .onDelete("cascade"),
-    unique("standings_name_season_type_unique").on(
+    unique("standings_league_name_season_type_unique").on(
+      table.league,
       table.name,
       table.season,
       table.type,
