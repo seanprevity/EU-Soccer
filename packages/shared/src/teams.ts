@@ -45,8 +45,19 @@ export const teamStatsQuerySchema = z
     path: ["team2"],
   });
 
+export const leagueTeamStatsQuerySchema = z.object({
+  league: z.string().trim().min(1),
+  season: z
+    .string()
+    .trim()
+    .regex(/^\d{4}$/, {
+      error: "season must be a start year, e.g. 2025",
+    }),
+});
+
 export type Team = z.infer<typeof teamSchema>;
 export type TeamNameQuery = z.infer<typeof teamNameQuerySchema>;
 export type TeamStats = z.infer<typeof teamStatsSchema>;
 export type TeamStatsPair = z.infer<typeof teamStatsPairSchema>;
 export type TeamStatsQuery = z.infer<typeof teamStatsQuerySchema>;
+export type LeagueTeamStatsQuery = z.infer<typeof leagueTeamStatsQuerySchema>;

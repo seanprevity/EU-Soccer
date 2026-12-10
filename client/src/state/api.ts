@@ -41,6 +41,8 @@ import {
   MatchFilters,
   MatchFilterOptions,
   matchFilterOptionsSchema,
+  TeamStats,
+  teamStatsSchema,
 } from "@epl/shared";
 import { withToast } from "@/lib/utils";
 import { z } from "zod";
@@ -461,6 +463,24 @@ export const api = createApi({
       }),
       transformResponse: (raw: unknown) => upcomingLineupsSchema.parse(raw),
     }),
+
+    getLeagueTeamStats: build.query<
+      TeamStats[],
+      { league: string; season: string }
+    >({
+      query: ({ league, season }) => ({
+        url: `/teamstats/league`,
+        method: "GET",
+        params: { league, season: season.split("/")[0] },
+      }),
+      transformResponse: (raw: unknown) => z.array(teamStatsSchema).parse(raw),
+      providesTags: ["teamStats"],
+      async onQueryStarted(_, { queryFulfilled }) {
+        await withToast(queryFulfilled, {
+          error: "Failed to get league team stats.",
+        });
+      },
+    }),
   }),
 });
 
@@ -491,6 +511,7 @@ export const {
   useGetLiveMatchesQuery,
   useGetLiveMatchQuery,
   useGetUpcomingLineupsQuery,
+  useGetLeagueTeamStatsQuery,
 } = api;
 
 export const { endpoints } = api;

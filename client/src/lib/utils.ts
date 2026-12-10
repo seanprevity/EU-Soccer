@@ -73,6 +73,19 @@ export function getLeagueFile(league: string) {
   }
 }
 
+// Country of each league, matching the flag files in public/countries
+const LEAGUE_COUNTRIES: Record<string, string> = {
+  "Premier League": "England",
+  "La Liga": "Spain",
+  Bundesliga: "Germany",
+  "Serie A": "Italy",
+  "Ligue 1": "France",
+};
+
+export function getLeagueCountry(league: string): string {
+  return LEAGUE_COUNTRIES[league] ?? "";
+}
+
 export function getCountryFile(country: string) {
   return "/countries/" + country.replace(/\s+/g, "-") + ".svg";
 }

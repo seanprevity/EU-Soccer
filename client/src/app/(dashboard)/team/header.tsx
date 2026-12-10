@@ -2,7 +2,13 @@
 
 import Image from "next/image";
 import { useGetRecentTeamStandingsQuery } from "@/state/api";
-import { getCountryFile, getLeagueFile, getLogoFile } from "@/lib/utils";
+import Link from "next/link";
+import {
+  getCountryFile,
+  getLeagueCountry,
+  getLeagueFile,
+  getLogoFile,
+} from "@/lib/utils";
 import { useDispatch } from "react-redux";
 import { useAppSelector } from "@/state/redux";
 import { setTab } from "@/state";
@@ -20,6 +26,8 @@ const Header = ({
   // this will have the one team's spot in the standings
   const { data: standing, isLoading: isStandingsLoading } =
     useGetRecentTeamStandingsQuery({ team });
+
+  const country = getLeagueCountry(league?.name ?? "");
 
   if (!league || isStandingsLoading) {
     return (
@@ -49,7 +57,10 @@ const Header = ({
             {team}
           </h1>
           {league && (
-            <div className="flex items-center justify-center sm:justify-start gap-2 mt-2">
+            <Link
+              href={`/league/${league.name.split(" ").join("_")}`}
+              className="mt-2 flex items-center justify-center gap-2 no-underline transition-opacity hover:opacity-80 sm:justify-start"
+            >
               <div className="relative w-5 h-5 sm:w-6 sm:h-6">
                 <Image
                   src={`${getLeagueFile(league.name)}`}
@@ -58,10 +69,10 @@ const Header = ({
                   className="object-contain rounded-lg"
                 />
               </div>
-              <p className="text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-300">
-                {league.name} - {league.country}
+              <p className="text-xs sm:text-sm font-medium text-gray-600 hover:underline dark:text-gray-300">
+                {league.name} - {country}
               </p>
-            </div>
+            </Link>
           )}
         </div>
       </div>
@@ -117,8 +128,8 @@ const Header = ({
       {/* Country Logo */}
       <div className="relative w-[65px] h-[65px] sm:w-[80px] sm:h-[80px] drop-shadow-md">
         <Image
-          src={`${getCountryFile(league?.country ?? "")}`}
-          alt={`${league?.country || "League"} logo`}
+          src={getCountryFile(country)}
+          alt={`${country || "League"} flag`}
           fill
           className="object-contain"
           sizes="80px"
