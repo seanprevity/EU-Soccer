@@ -1,5 +1,5 @@
-import { standings } from "../../../drizzle/schema";
-import { and, eq, inArray } from "drizzle-orm";
+import { matchStats, standings } from "../../../drizzle/schema";
+import { and, eq, gte, inArray, lt } from "drizzle-orm";
 import { db } from "../../lib/db";
 import { curSeason } from "../../config/map";
 import {
@@ -180,6 +180,98 @@ export const getLast5TeamStatsService = async (
         calculateLast5Stats(team1, last5Team1),
         calculateLast5Stats(team2, last5Team2),
       ];
+    },
+  );
+};
+
+function seasonBoundary(startYear: number): string {
+  if (startYear === 2020) {
+    return "2020-08-10";
+  }
+  return `${startYear}-07-15`;
+}
+
+function seasonWindow(season: string) {
+  const startYear = Number(season);
+  return {
+    from: seasonBoundary(startYear),
+    to: seasonBoundary(startYear + 1),
+  };
+}
+
+function groupMatchesByTeam(matches: MatchStats[]) {
+  const byTeam = new Map<string, MatchStats[]>();
+
+  for (const match of matches) {
+    const teams = [match.homeTeam, match.awayTeam];
+    for (const team of teams) {
+      if (!team) continue;
+      const list = byTeam.get(team) ?? [];
+      list.push(match);
+      byTeam.set(team, list);
+    }
+  }
+
+  return byTeam;
+}
+
+export const getLeagueTeamStatsService = async (
+  league: string,
+  season: string,
+) => {
+  return await withSpan(
+    "teamstats.getLeagueTeamStats",
+    {
+      "teamstats.league": league,
+      "teamstats.season": season,
+    },
+    async (span) => {
+      const { from, to } = seasonWindow(season);
+
+      const [tableRows, seasonMatches] = await Promise.all([
+        withDbSpan("standings", async (dbSpan) => {
+          const result = await db
+            .select()
+            .from(standings)
+            .where(
+              and(
+                eq(standings.league, league),
+                eq(standings.season, season),
+                eq(standings.type, "TOTAL"),
+              ),
+            )
+            .orderBy(standings.position);
+          dbSpan.setAttribute("db.response.returned_rows", result.length);
+          return result;
+        }),
+        withDbSpan("matchStats", async (dbSpan) => {
+          const result = await db
+            .select()
+            .from(matchStats)
+            .where(
+              and(
+                eq(matchStats.league, league),
+                gte(matchStats.matchDate, from),
+                lt(matchStats.matchDate, to),
+              ),
+            );
+          dbSpan.setAttribute("db.response.returned_rows", result.length);
+          return result;
+        }),
+      ]);
+
+      const matchesByTeam = groupMatchesByTeam(seasonMatches);
+
+      const teamStats = [];
+      for (const standing of tableRows) {
+        const teamMatches = matchesByTeam.get(standing.name) ?? [];
+        teamStats.push(calculateStats(standing.name, teamMatches, standing));
+      }
+
+      span.setAttribute("teamstats.teams", teamStats.length);
+      span.setAttribute("teamstats.matches", seasonMatches.length);
+
+      return teamStats;
     },
   );
 };
