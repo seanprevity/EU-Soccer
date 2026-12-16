@@ -288,9 +288,7 @@
               "id": "byNames",
               "options": {
                 "mode": "exclude",
-                "names": [
-                  "200"
-                ],
+                "names": ["200"],
                 "prefix": "All except:",
                 "readOnly": true
               }
@@ -527,9 +525,7 @@
                   "id": "byNames",
                   "options": {
                     "mode": "exclude",
-                    "names": [
-                      "epl-api"
-                    ],
+                    "names": ["epl-api"],
                     "prefix": "All except:",
                     "readOnly": true
                   }
@@ -552,9 +548,7 @@
             "orientation": "auto",
             "percentChangeColorMode": "standard",
             "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
+              "calcs": ["lastNotNull"],
               "fields": "",
               "values": false
             },
@@ -619,9 +613,7 @@
             "orientation": "auto",
             "percentChangeColorMode": "standard",
             "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
+              "calcs": ["lastNotNull"],
               "fields": "",
               "values": false
             },
@@ -690,9 +682,7 @@
             "orientation": "auto",
             "percentChangeColorMode": "standard",
             "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
+              "calcs": ["lastNotNull"],
               "fields": "",
               "values": false
             },
@@ -756,9 +746,7 @@
             "orientation": "auto",
             "percentChangeColorMode": "standard",
             "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
+              "calcs": ["lastNotNull"],
               "fields": "",
               "values": false
             },
@@ -1056,9 +1044,7 @@
                   "id": "byNames",
                   "options": {
                     "mode": "exclude",
-                    "names": [
-                      "quick"
-                    ],
+                    "names": ["quick"],
                     "prefix": "All except:",
                     "readOnly": true
                   }
@@ -1371,7 +1357,7 @@
               },
               "direction": "backward",
               "editorMode": "code",
-              "expr": "{host=\"epl-ec2\"} |~ \"(?i)(error|failed)\"",
+              "expr": "{host=\"epl-ec2\"} |~ `(?i)([1-9][0-9]* (failed|errors?)\\b|failed to|\\berror\\b[^s]|error:)`",
               "legendFormat": "__auto",
               "queryType": "range",
               "range": true,
