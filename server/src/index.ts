@@ -4,7 +4,6 @@ import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
 import "../drizzle/relations";
-import "./lib/db";
 import standingsRoutes from "./modules/standings/standings.routes";
 import matchRoutes from "./modules/matches/matches.routes";
 import h2hRoutes from "./modules/h2h/h2h.routes";
@@ -15,6 +14,7 @@ import { env } from "./config/env";
 import { errorHandler, notFound } from "./middleware/errorHandler";
 import { startMetrics } from "./lib/metrics";
 import { recordRequestMetrics } from "./middleware/metrics";
+import { db } from "./lib/db";
 
 const app = express();
 app.set("trust proxy", 1);
@@ -40,7 +40,48 @@ app.use(notFound);
 app.use(errorHandler);
 
 const PORT = env.PORT;
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
   startMetrics("api");
 });
+
+const SHUTDOWN_TIMEOUT_MS = 10_000;
+let isShuttingDown = false;
+
+// Stops new connections and resolves once the requests in progress have finished
+function closeServer(): Promise<void> {
+  return new Promise((resolve, reject) => {
+    server.close((error) => {
+      if (error) {
+        reject(error);
+        return;
+      }
+      resolve();
+    });
+  });
+}
+
+async function shutdown(signal: string): Promise<void> {
+  if (isShuttingDown) return;
+  isShuttingDown = true;
+  console.log(`${signal} received, shutting down`);
+
+  // Don't let one stuck request block a deploy
+  setTimeout(() => {
+    console.error("Shutdown timed out, exiting anyway");
+    process.exit(1);
+  }, SHUTDOWN_TIMEOUT_MS);
+
+  try {
+    await closeServer();
+    await db.$client.end();
+    console.log("Shutdown complete");
+    process.exit(0);
+  } catch (error) {
+    console.error("Shutdown error", error);
+    process.exit(1);
+  }
+}
+
+process.on("SIGTERM", () => void shutdown("SIGTERM"));
+process.on("SIGINT", () => void shutdown("SIGINT")); // Ctrl-C locally
