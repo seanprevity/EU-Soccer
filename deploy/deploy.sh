@@ -25,6 +25,13 @@ as_app() {
   sudo -iu "$APP_USER" bash -c "export COREPACK_ENABLE_DOWNLOAD_PROMPT=0; $1"
 }
 
+# One deploy at a time, a second one waits 10 minutes
+exec 9> /var/lock/epl-deploy.lock
+if ! flock -w 600 9; then
+  log "another deploy is still running after 10 minutes; giving up"
+  exit 1
+fi
+
 # fetch main
 as_app "git -C $REPO fetch --quiet origin main"
 
@@ -79,7 +86,7 @@ is_healthy() {
   local attempt
   for attempt in $(seq 1 15); do
     sleep 2
-    if curl -fsS --max-time 2 "$HEALTH_URL" > /dev/null; then
+    if curl -fsS --max-time 2 "$HEALTH_URL" > /dev/null 2>&1; then
       break
     fi
     if (( attempt == 15 )); then
