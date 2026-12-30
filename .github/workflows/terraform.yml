@@ -1,24 +1,29 @@
-name: Terraform (Grafana)
+name: Terraform
 
 on:
   pull_request:
     paths:
-      - "infra/grafana/**"
-      - ".github/workflows/terraform-grafana.yml"
+      - "infra/**"
+      - ".github/workflows/terraform.yml"
 
 permissions:
   contents: read
 
 concurrency:
-  group: terraform-grafana-${{ github.ref }}
+  group: terraform-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   plan:
+    name: plan (${{ matrix.stack }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false # a failing Grafana plan shouldn't cancel the AWS one, and the reverse
+      matrix:
+        stack: [grafana, aws]
     defaults:
       run:
-        working-directory: infra/grafana
+        working-directory: infra/${{ matrix.stack }}
         shell: bash # turns on "pipefail", so a failing plan isn't hidden by the pipe into tee
 
     steps:
@@ -45,6 +50,6 @@ jobs:
 
           # The end of the plan on the run's summary page, so you don't have to dig through logs
           {
-            echo "### Terraform plan (Grafana)"
+            echo "### Terraform plan (${{ matrix.stack }})"
             tail -n 40 plan.txt
           } >> "$GITHUB_STEP_SUMMARY"
