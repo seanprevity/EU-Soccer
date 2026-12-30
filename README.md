@@ -1,6 +1,6 @@
 # European Football Stats
 
-**Live site:** [eu-soccer-delta.vercel.app](https://eu-soccer-delta.vercel.app/)
+**Live site:** [eu-soccer.com](https://eu-soccer.com/)
 
 A full-stack data and analytics platform for the top five European football leagues: live
 scores, match stats and lineups, historical analysis, head-to-head comparisons, and

@@ -15,6 +15,8 @@ import {
   index,
   date,
   uniqueIndex,
+  uuid,
+  pgSchema,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import type {
@@ -480,5 +482,57 @@ export const liveMatches = pgTable(
       name: "liveMatches_league_fkey",
     }).onUpdate("cascade"),
     unique("liveMatches_espnId_key").on(table.espnId),
+  ],
+).enableRLS();
+
+// Supabase's own accounts table, only here so our tables can reference it.
+// Not exported, so drizzle-kit doesn't try to manage it.
+const authUsers = pgSchema("auth").table("users", {
+  id: uuid("id").primaryKey(),
+});
+
+export const userFavoriteTeams = pgTable(
+  "user_favorite_teams",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => authUsers.id, { onDelete: "cascade" }),
+    team: text("team").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.team] }),
+    foreignKey({
+      columns: [table.team],
+      foreignColumns: [teams.teamName],
+      name: "user_favorite_teams_team_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+  ],
+).enableRLS();
+
+export const userFavoriteLeagues = pgTable(
+  "user_favorite_leagues",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => authUsers.id, { onDelete: "cascade" }),
+    league: text("league").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.league] }),
+    foreignKey({
+      columns: [table.league],
+      foreignColumns: [leagues.name],
+      name: "user_favorite_leagues_league_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
   ],
 ).enableRLS();
