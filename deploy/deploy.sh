@@ -67,7 +67,7 @@ as_app "mkdir -p $RELEASES $RELEASE && git -C $REPO archive $SHA | tar -x -C $RE
 as_app "ln -s $SHARED_ENV $RELEASE/server/.env"
 
 log "installing and building"
-as_app "cd $RELEASE && pnpm install --frozen-lockfile --filter './server...' && pnpm --filter './server...' build"
+as_app "cd $RELEASE && pnpm install --frozen-lockfile --filter 'server...' && pnpm --filter 'server...' build"
 
 # Point `current` at a release in one atomic step: build the new link beside it, then rename over it
 switch_to() {
