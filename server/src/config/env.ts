@@ -21,6 +21,7 @@ const envSchema = z.object({
     .enum(["development", "test", "production"])
     .default("development"),
   TRACING: z.enum(["console", "otlp"]).optional(),
+  SUPABASE_URL: z.url(),
 });
 
 const parsed = envSchema.safeParse(process.env);
