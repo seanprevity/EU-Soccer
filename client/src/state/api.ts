@@ -47,6 +47,8 @@ import {
 import { withToast } from "@/lib/utils";
 import { z } from "zod";
 
+export type SessionUser = { id: string; name: string; email: string };
+
 export const api = createApi({
   baseQuery: fetchBaseQuery({
     baseUrl: process.env.NEXT_PUBLIC_BASE_API_URL,
@@ -481,6 +483,22 @@ export const api = createApi({
         });
       },
     }),
+
+    // Who is signed in (null if nobody). Comes from Next.js server.
+    getSession: build.query<SessionUser | null, void>({
+      async queryFn() {
+        try {
+          const response = await fetch("/auth/session");
+          if (!response.ok) {
+            return { error: { status: response.status, data: null } };
+          }
+          const { user }: { user: SessionUser | null } = await response.json();
+          return { data: user };
+        } catch (error) {
+          return { error: { status: "FETCH_ERROR", error: String(error) } };
+        }
+      },
+    }),
   }),
 });
 
@@ -512,6 +530,7 @@ export const {
   useGetLiveMatchQuery,
   useGetUpcomingLineupsQuery,
   useGetLeagueTeamStatsQuery,
+  useGetSessionQuery,
 } = api;
 
 export const { endpoints } = api;

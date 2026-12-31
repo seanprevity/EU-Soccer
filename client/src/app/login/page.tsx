@@ -6,7 +6,7 @@ import { getLeagueFile, LEAGUES } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Sign in" };
 
-type Props = { searchParams: Promise<{ error?: string }> };
+type Props = { searchParams: Promise<{ error?: string; next?: string }> };
 
 // SVG paths for the icon beside each feature (24x24, drawn as outlines)
 const FEATURES = [
@@ -44,7 +44,7 @@ function LeagueLogos() {
   );
 }
 
-function SignInForm() {
+function SignInForm({ next }: { next: string }) {
   return (
     <>
       <LeagueLogos />
@@ -82,6 +82,7 @@ function SignInForm() {
       </ul>
 
       <form action="/auth/login" method="post">
+        <input type="hidden" name="next" value={next} />
         <button
           type="submit"
           className="flex w-full cursor-pointer items-center justify-center gap-3 rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-semibold text-gray-800 shadow-sm transition hover:bg-gray-50 hover:shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38003c] dark:focus-visible:outline-indigo-400"
@@ -127,7 +128,7 @@ function Account({ name, email }: { name: string; email: string }) {
 }
 
 export default async function LoginPage({ searchParams }: Props) {
-  const { error } = await searchParams;
+  const { error, next = "/" } = await searchParams;
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase.auth.getClaims();
 
@@ -147,7 +148,7 @@ export default async function LoginPage({ searchParams }: Props) {
         )}
 
         {data && <Account name={name} email={email} />}
-        {!data && <SignInForm />}
+        {!data && <SignInForm next={next} />}
       </div>
 
       <Link

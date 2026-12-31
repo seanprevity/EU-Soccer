@@ -9,6 +9,7 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import Providers from "./providers";
+import Navbar from "@/components/navbar/navbar";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -60,7 +61,10 @@ export default function RootLayout({
           } as React.CSSProperties
         }
       >
-        <Providers>{children}</Providers>
+        <Providers>
+          <Navbar />
+          {children}
+        </Providers>
       </body>
     </html>
   );

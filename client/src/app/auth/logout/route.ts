@@ -9,5 +9,5 @@ export async function POST(request: NextRequest) {
   if (error) {
     console.error("Sign-out error", error);
   }
-  return NextResponse.redirect(`${request.nextUrl.origin}/login`, 303);
+  return NextResponse.redirect(`${request.nextUrl.origin}/`, 303);
 }
