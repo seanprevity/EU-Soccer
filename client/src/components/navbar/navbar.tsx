@@ -2,53 +2,50 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
 import AccountMenu from "./accountMenu";
 import { FavoriteLeaguesMenu, FavoriteTeamsMenu } from "./favoritesMenu";
-import { ChevronUp, MenuLines } from "./icons";
-import { cn } from "@/lib/utils";
+import { SegmentedTabs } from "@/components/segmentedTabs";
+import { setPriority } from "@/state";
+import { useAppDispatch, useAppSelector } from "@/state/redux";
+
+// Switches the home page between the matches and the table
+function HomeTabs({ className }: { className?: string }) {
+  const dispatch = useAppDispatch();
+  const priority = useAppSelector((state) => state.global.priority);
+
+  return (
+    <SegmentedTabs
+      ariaLabel="Home view"
+      variant="navbar"
+      size="sm"
+      className={className}
+      options={[
+        { key: "upcoming", label: "Upcoming Matches" },
+        { key: "table", label: "Table Statistics" },
+      ]}
+      value={priority}
+      onChange={(next) => dispatch(setPriority(next))}
+    />
+  );
+}
 
 export default function Navbar() {
   const pathname = usePathname();
-  const [isHidden, setIsHidden] = useState(false);
+  const isHome = pathname === "/";
 
   // The sign-in page stands on its own
   if (pathname === "/login") return null;
 
-  // Hidden: just the three lines, floating over the page so they take up no space
-  if (isHidden) {
-    return (
-      <button
-        type="button"
-        onClick={() => setIsHidden(false)}
-        aria-label="Show navigation bar"
-        title="Show navigation bar"
-        className={cn(
-          "absolute left-0 top-0 z-40 flex size-6 cursor-pointer items-center justify-center text-gray-500 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100",
-          pathname === "/" && "md:left-4 md:top-6 md:size-7",
-        )}
-      >
-        <MenuLines className="size-4 md:size-5" />
-      </button>
-    );
-  }
-
   return (
-    <header className="relative z-40 bg-[#38003c] shadow-md dark:border-b dark:border-gray-800 dark:bg-gray-950">
+    // data-navbar sets --navbar-height in globals.css, for other sticky bars to sit below
+    <header
+      data-navbar
+      className="sticky top-0 z-50 border-b border-white/10 bg-[#38003c]/95 shadow-sm backdrop-blur dark:border-gray-700/60 dark:bg-gray-900/90"
+    >
       <nav
         aria-label="Main"
-        className="flex h-11 items-center gap-1 px-2 sm:gap-2 md:px-4"
+        className="relative mx-auto flex h-(--navbar-height) max-w-[1464px] items-center gap-1 px-4 sm:gap-2 md:px-8"
       >
-        <button
-          type="button"
-          onClick={() => setIsHidden(true)}
-          aria-label="Hide navigation bar"
-          title="Hide navigation bar"
-          className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-white/75 transition-colors hover:bg-white/10 hover:text-white"
-        >
-          <ChevronUp className="size-4.5" />
-        </button>
-
         <Link
           href="/"
           className="mr-auto min-w-0 truncate text-sm font-bold tracking-tight text-white no-underline transition-opacity hover:opacity-85 sm:text-base"
@@ -56,10 +53,21 @@ export default function Navbar() {
           EU Football Stats
         </Link>
 
+        {isHome && (
+          <HomeTabs className="absolute left-1/2 hidden -translate-x-1/2 lg:flex" />
+        )}
+
         <FavoriteTeamsMenu />
         <FavoriteLeaguesMenu />
         <AccountMenu />
       </nav>
+
+      {/* Too narrow for one row: the tabs go underneath */}
+      {isHome && (
+        <div className="px-2 pb-2 lg:hidden">
+          <HomeTabs />
+        </div>
+      )}
     </header>
   );
 }

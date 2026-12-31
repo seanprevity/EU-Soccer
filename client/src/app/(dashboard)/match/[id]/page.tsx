@@ -112,7 +112,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
         matchweek={matchweek}
       />
       <div ref={tabsAnchorRef} />
-      <div className="sticky top-0 z-30 mb-6 bg-white/90 py-2 backdrop-blur dark:bg-gray-900/90">
+      <div className="sticky top-(--navbar-height) z-30 mb-6 bg-white/90 py-2 backdrop-blur dark:bg-gray-900/90">
         <SegmentedTabs
           ariaLabel="Match sections"
           variant="underline"

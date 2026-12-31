@@ -62,6 +62,12 @@ function Cell({ team, column }: { team: LiveStanding; column: string }) {
           {renderForm(team.form)}
         </span>
       );
+    case "points":
+      return (
+        <span className="font-bold text-gray-900 dark:text-white">
+          {team.points}
+        </span>
+      );
     case "goalDifference":
       return (
         <>

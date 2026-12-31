@@ -13,6 +13,7 @@ import {
   normalizeTeams,
   LEAGUES,
   getLeagueFile,
+  getLeagueCountry,
   cn,
   getResultColors,
 } from "@/lib/utils";
@@ -35,7 +36,7 @@ import { ChevronDown } from "@/components/navbar/icons";
 function TeamBlock({ team, reds = 0 }: { team: string; reds?: number }) {
   return (
     <div className="flex flex-col items-center gap-1 w-2/5 font-semibold text-sm text-gray-800 dark:text-gray-300 text-center">
-      <div className="relative w-6 h-6 mb-1">
+      <div className="relative w-6 h-6">
         <Image
           src={`/${getLogoFile(team)}`}
           alt={`${team} logo`}
@@ -130,24 +131,20 @@ function UpcomingMatchCard({
 
   return (
     <Link href={`/match/${m.id}`} className="no-underline">
-      <div className="p-4 rounded-md bg-[#f8f8f8] dark:bg-gray-700/40 transition-transform duration-200 ease-in-out hover:-translate-y-[2px] hover:shadow-lg">
+      <div className="px-3 py-2.5 rounded-md bg-[#f8f8f8] dark:bg-gray-700/40 transition-transform duration-200 ease-in-out hover:-translate-y-[2px] hover:shadow-lg">
         <div className="flex items-center justify-between mb-2">
           <TeamBlock team={m.homeTeam} />
-          <span className="text-gray-600 dark:text-gray-400 font-normal text-sm mx-2">
-            vs
+          <span className="mx-2 shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums text-gray-700 dark:text-gray-200">
+            {new Date(m.matchDate).toLocaleTimeString([], {
+              hour: "numeric",
+              minute: "2-digit",
+            })}
           </span>
           <TeamBlock team={m.awayTeam} />
         </div>
 
-        <p className="text-sm text-gray-600 dark:text-gray-200 mb-3 text-center">
-          {new Date(m.matchDate).toLocaleTimeString([], {
-            hour: "numeric",
-            minute: "2-digit",
-          })}{" "}
-        </p>
-
         {/* Head to head */}
-        <div className="rounded bg-white p-3 dark:bg-gray-700">
+        <div className="rounded bg-white px-2.5 py-1.5 dark:bg-gray-700">
           {h2hLoading ? (
             <p className="text-center text-[0.7rem] text-gray-400 dark:text-gray-200">
               Loading H2H…
@@ -158,17 +155,17 @@ function UpcomingMatchCard({
             </p>
           ) : (
             <>
-              <p className="mb-1.5 text-center text-[0.65rem] font-medium uppercase tracking-wide text-gray-500 dark:text-gray-300">
-                Head to head · {total} {total === 1 ? "meeting" : "meetings"}
+              <p className="text-center text-[0.65rem] font-medium uppercase tracking-wide text-gray-500 dark:text-gray-300">
+                Head to head
               </p>
-              <div className="mb-1.5 grid grid-cols-3 items-center text-[0.7rem] text-gray-500 dark:text-gray-300">
+              <div className="mb-1 grid grid-cols-3 items-center text-[0.7rem] text-gray-500 dark:text-gray-300">
                 <span className="flex min-w-0 items-center gap-1">
                   <Image
                     src={`/${getLogoFile(m.homeTeam)}`}
                     alt={`${m.homeTeam} logo`}
                     width={20}
                     height={20}
-                    className="h-6 w-6 shrink-0 object-contain"
+                    className="h-5 w-5 shrink-0 object-contain"
                   />
                   <span className="text-sm font-bold tabular-nums text-gray-900 dark:text-white">
                     {homeWins}
@@ -195,7 +192,7 @@ function UpcomingMatchCard({
                     alt={`${m.awayTeam} logo`}
                     width={20}
                     height={20}
-                    className="h-6 w-6 shrink-0 object-contain"
+                    className="h-5 w-5 shrink-0 object-contain"
                   />
                 </span>
               </div>
@@ -256,9 +253,16 @@ function LeagueTitle({ league }: { league: string }) {
             className="object-contain"
           />
         </div>
-        <span className="truncate">{league}</span>
+        <span className="flex min-w-0 flex-col">
+          <span className="flex min-w-0 items-center gap-2 leading-tight">
+            <span className="truncate">{league}</span>
+            <FavoriteMark kind="leagues" name={league} />
+          </span>
+          <span className="truncate pl-2 text-xs font-normal text-gray-500 dark:text-gray-400">
+            {getLeagueCountry(league)}
+          </span>
+        </span>
       </Link>
-      <FavoriteMark kind="leagues" name={league} />
     </span>
   );
 }
@@ -303,8 +307,8 @@ function MatchGroup({
     <div>
       <div
         className={cn(
-          "flex items-center justify-between gap-3 border-b border-gray-200 pb-1 dark:border-gray-400",
-          isOpen && "mb-3",
+          "flex items-center justify-between gap-3",
+          isOpen && "mb-2",
         )}
       >
         <h2 className="min-w-0 text-xl font-bold text-[#38003c] dark:text-gray-300">
@@ -329,7 +333,7 @@ function MatchGroup({
       </div>
 
       {isOpen && (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3">
           {finished.length > 0 && <PastMatchesList matches={finished} />}
           {inPlay.map((match) => (
             <LiveMatchCard key={match.espnId} match={match} />
