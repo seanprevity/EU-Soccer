@@ -1,12 +1,5 @@
 import type { Metadata } from "next";
-import {
-  Barlow,
-  DM_Sans,
-  Geist,
-  Geist_Mono,
-  Inter,
-  Manrope,
-} from "next/font/google";
+import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import Providers from "./providers";
 import Navbar from "@/components/navbar/navbar";

@@ -52,11 +52,15 @@ function SignInForm({ next }: { next: string }) {
       <h1 className="text-center text-2xl font-bold tracking-tight text-[#38003c] dark:text-gray-100">
         EU Football Stats
       </h1>
-      <p className="mt-1 text-center text-sm text-gray-600 dark:text-gray-400">
+      <p className="mt-2 text-center text-sm text-balance text-gray-600 dark:text-gray-400">
+        Fixtures, results, tables and team statistics for Europe&apos;s top
+        leagues.
+      </p>
+      <p className="mt-5 text-center text-sm font-medium text-gray-800 dark:text-gray-200">
         Sign in so you can:
       </p>
 
-      <ul className="my-6 flex flex-col gap-3">
+      <ul className="mt-4 mb-6 flex flex-col gap-3">
         {FEATURES.map((feature) => (
           <li
             key={feature.text}
@@ -151,12 +155,20 @@ export default async function LoginPage({ searchParams }: Props) {
         {!data && <SignInForm next={next} />}
       </div>
 
-      <Link
-        href="/"
-        className="text-sm text-gray-600 underline underline-offset-2 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200"
-      >
-        Back
-      </Link>
+      <div className="flex gap-5 text-sm text-gray-600 dark:text-gray-400">
+        <Link
+          href="/"
+          className="underline underline-offset-2 hover:text-gray-900 dark:hover:text-gray-200"
+        >
+          Back
+        </Link>
+        <Link
+          href="/privacy"
+          className="underline underline-offset-2 hover:text-gray-900 dark:hover:text-gray-200"
+        >
+          Privacy policy
+        </Link>
+      </div>
     </main>
   );
 }
