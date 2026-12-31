@@ -16,6 +16,7 @@ import { matchColors } from "@/lib/array";
 import { MatchStats, Standing } from "@epl/shared";
 import { LiveStanding, useLiveStandings } from "@/lib/liveStandings";
 import { LiveScore, Movement } from "@/components/liveBadges";
+import { teamHref } from "@/lib/links";
 
 const TABLE_HEADERS = HEADER_CONFIG.filter((h) => h.key !== "expectedPosition");
 
@@ -25,8 +26,6 @@ const seasonFor = (matchDate: string) => {
     d.getUTCMonth() >= 6 ? d.getUTCFullYear() : d.getUTCFullYear() - 1;
   return generateSeasons().find((s) => s.startsWith(String(startYear))) ?? null;
 };
-
-const teamHref = (team: string) => `/team/${team.split(" ").join("_")}`;
 
 function Cell({ team, column }: { team: LiveStanding; column: string }) {
   switch (column) {

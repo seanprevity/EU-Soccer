@@ -6,6 +6,7 @@ import type { TeamStats } from "@epl/shared";
 import { useGetLeagueTeamStatsQuery } from "@/state/api";
 import { cn } from "@/lib/utils";
 import { TeamLogo } from "./teamLogo";
+import { teamHref } from "@/lib/links";
 
 type StatKey =
   | "gf"
@@ -97,10 +98,6 @@ function rankTeams(teams: TeamStats[], stat: Stat): RankedTeam[] {
     ranked.push({ ...list[i], rank });
   }
   return ranked;
-}
-
-function teamHref(name: string): string {
-  return `/team/${name.split(" ").join("_")}`;
 }
 
 // Mini card: the top 3 for one stat, click to see everyone

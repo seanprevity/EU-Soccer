@@ -11,6 +11,7 @@ import { StandingType, useLiveStandings } from "@/lib/liveStandings";
 import { LiveDot, LiveScore, Movement } from "@/components/liveBadges";
 import { zoneFor, ZoneLegend, ZONES } from "@/lib/zones";
 import { applyDeductions, describeDeduction } from "@/lib/deductions";
+import { teamHref } from "@/lib/links";
 
 // No expected position on the league table
 const LEAGUE_HEADERS = HEADER_CONFIG.filter(
@@ -187,7 +188,7 @@ export default function LeagueTable({
                     </td>
                     <td className="px-2 py-1 text-left font-medium">
                       <Link
-                        href={`/team/${team.name.split(" ").join("_")}`}
+                        href={teamHref(team.name)}
                         className="flex items-center no-underline transition-opacity hover:opacity-90"
                       >
                         <div className="flex items-center gap-2">

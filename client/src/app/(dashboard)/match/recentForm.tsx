@@ -1,11 +1,10 @@
 "use client";
 
 import MatchHistory from "@/components/matchHistory";
+import { teamHref } from "@/lib/links";
 import { getLogoFile } from "@/lib/utils";
 import Image from "next/image";
 import Link from "next/link";
-
-const teamHref = (team: string) => `/team/${team.split(" ").join("_")}`;
 
 function TeamColumn({ team, side }: { team: string; side: "home" | "away" }) {
   return (

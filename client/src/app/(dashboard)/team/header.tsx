@@ -14,6 +14,7 @@ import { useAppSelector } from "@/state/redux";
 import { setTab } from "@/state";
 import { League } from "@epl/shared";
 import FavoriteButton from "@/components/favoriteButton";
+import { leagueHref } from "@/lib/links";
 
 const Header = ({
   team,
@@ -62,7 +63,7 @@ const Header = ({
           </div>
           {league && (
             <Link
-              href={`/league/${league.name.split(" ").join("_")}`}
+              href={leagueHref(league.name)}
               className="mt-2 flex items-center justify-center gap-2 no-underline transition-opacity hover:opacity-80 sm:justify-start"
             >
               <div className="relative w-5 h-5 sm:w-6 sm:h-6">

@@ -15,6 +15,7 @@ import { ArrowLeft } from "lucide-react";
 import { MatchEvent, MatchStats } from "@epl/shared";
 import { LiveDot } from "@/components/liveBadges";
 import { SegmentedTabs } from "@/components/segmentedTabs";
+import { teamHref } from "@/lib/links";
 
 type Tab = "timeline" | "table" | "stats" | "lineups";
 type Side = "home" | "away";
@@ -34,8 +35,6 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "table", label: "Table" },
   { key: "lineups", label: "Lineups" },
 ];
-
-const teamHref = (team: string) => `/team/${team.split(" ").join("_")}`;
 
 // One line per scorer, their goals in order: "Kane 12', 45' (PEN.), 78'"
 const goalLines = (events: MatchEvent[], side: Side): EventLine[] => {
@@ -265,7 +264,6 @@ export default function MatchView({
             disabledTitle: "Not available for this match",
           }))}
           value={active}
-          
           onChange={setTab}
         />
         <div role="tabpanel">

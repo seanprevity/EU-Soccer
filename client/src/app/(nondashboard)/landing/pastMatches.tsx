@@ -3,6 +3,7 @@ import Link from "next/link";
 import { cn, getLogoFile, getResultColors } from "@/lib/utils";
 import { EventIcon } from "@/lib/uiUtils";
 import { MatchPreview } from "@epl/shared";
+import FavoriteMark from "@/components/favoriteMark";
 
 function TeamRow({
   team,
@@ -39,6 +40,7 @@ function TeamRow({
         >
           {team}
         </span>
+        <FavoriteMark kind="teams" name={team} />
         {!!reds && (
           <span
             className="flex shrink-0 items-center gap-0.5"

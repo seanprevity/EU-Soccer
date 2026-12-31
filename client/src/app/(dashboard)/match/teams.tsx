@@ -4,12 +4,10 @@ import { getLogoFile } from "@/lib/utils";
 import { renderForm } from "@/lib/uiUtils";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import React from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
-
-const teamHref = (team: string) => `/team/${team.split(" ").join("_")}`;
+import { teamHref } from "@/lib/links";
 
 function TeamBlock({ team, form }: { team: string; form: string | null }) {
   return (

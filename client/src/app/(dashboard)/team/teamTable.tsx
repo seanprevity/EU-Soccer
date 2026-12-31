@@ -16,6 +16,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { zoneFor, ZoneLegend, ZONES } from "@/lib/zones";
 import { applyDeductions, describeDeduction } from "@/lib/deductions";
+import { teamHref } from "@/lib/links";
 
 const TYPE_OPTIONS = [
   { key: "TOTAL", label: "Total" },
@@ -337,7 +338,7 @@ const TeamTable = ({
 
                   <td className="px-2 py-1 text-left font-medium">
                     <Link
-                      href={`/team/${team.name.split(" ").join("_")}`}
+                      href={teamHref(team.name)}
                       className="no-underline flex items-center hover:opacity-90 transition-opacity"
                     >
                       <div className="flex items-center gap-2">
