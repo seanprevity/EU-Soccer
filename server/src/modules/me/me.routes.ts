@@ -1,5 +1,14 @@
 import express, { type Request, type Response } from "express";
 import { requireAuth, type Authenticated } from "../../middleware/auth";
+import { validate } from "../../middleware/validation";
+import {
+  addFavoriteLeague,
+  addFavoriteTeam,
+  getFavorites,
+  removeFavoriteLeague,
+  removeFavoriteTeam,
+} from "./favorites.controller";
+import { favoriteLeagueSchemas, favoriteTeamSchemas } from "./me.schemas";
 
 const router = express.Router();
 
@@ -13,5 +22,19 @@ router.use((_req, res, next) => {
 router.get("/", (_req: Request, res: Response<unknown, Authenticated>) => {
   res.json({ id: res.locals.user.id });
 });
+
+router.get("/favorites", getFavorites);
+
+router
+  .route("/favorites/teams/:team")
+  .all(validate(favoriteTeamSchemas))
+  .put(addFavoriteTeam)
+  .delete(removeFavoriteTeam);
+
+router
+  .route("/favorites/leagues/:league")
+  .all(validate(favoriteLeagueSchemas))
+  .put(addFavoriteLeague)
+  .delete(removeFavoriteLeague);
 
 export default router;

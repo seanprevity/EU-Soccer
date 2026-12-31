@@ -11,3 +11,4 @@ export * from "./squad";
 export * from "./h2h";
 export * from "./live-match";
 export * from "./deductions";
+export * from "./me";
