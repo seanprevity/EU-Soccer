@@ -40,7 +40,7 @@ export default function Page({
   }
 
   return (
-    <div className="dark:bg-gray-900">
+    <div className="relative dark:bg-gray-900">
       <Button
         variant="ghost"
         size="sm"

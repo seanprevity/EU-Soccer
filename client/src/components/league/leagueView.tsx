@@ -18,6 +18,7 @@ import {
 import { StandingType } from "@/lib/liveStandings";
 import { UpcomingFixtures } from "./upcomingFixtures";
 import { LeagueTeamStats } from "./leagueTeamStats";
+import FavoriteButton from "../favoriteButton";
 
 type Tab = "fixtures" | "table" | "stats";
 
@@ -95,6 +96,7 @@ export function LeagueView({ league }: { league: string }) {
           <h1 className="text-2xl font-bold text-[#38003c] md:text-3xl dark:text-gray-200">
             {league}
           </h1>
+          <FavoriteButton kind="leagues" name={league} />
           {country && (
             <div
               className="relative h-6 w-8 shrink-0 md:h-7 md:w-10"

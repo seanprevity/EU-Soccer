@@ -1,4 +1,10 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import {
+  createApi,
+  fetchBaseQuery,
+  type BaseQueryFn,
+  type FetchArgs,
+  type FetchBaseQueryError,
+} from "@reduxjs/toolkit/query/react";
 import {
   h2hMatchesResponseSchema,
   type H2HMatchesResponse,
@@ -43,16 +49,41 @@ import {
   matchFilterOptionsSchema,
   TeamStats,
   teamStatsSchema,
+  Favorites,
+  favoritesSchema,
 } from "@epl/shared";
 import { withToast } from "@/lib/utils";
 import { z } from "zod";
 
 export type SessionUser = { id: string; name: string; email: string };
 
+const fetchFromApi = fetchBaseQuery({
+  baseUrl: process.env.NEXT_PUBLIC_BASE_API_URL,
+});
+
+// The login token lasts an hour. If it runs out while a tab is open, a /me request gets a 401:
+// /auth/session renews the cookie, then we try once more.
+const baseQuery: BaseQueryFn<
+  string | FetchArgs,
+  unknown,
+  FetchBaseQueryError
+> = async (args, api, extraOptions) => {
+  const result = await fetchFromApi(args, api, extraOptions);
+
+  const url = typeof args === "string" ? args : args.url;
+  const isExpiredLogin = url.startsWith("/me") && result.error?.status === 401;
+  if (!isExpiredLogin) return result;
+
+  try {
+    await fetch("/auth/session");
+  } catch {
+    return result; // offline: keep the original error
+  }
+  return await fetchFromApi(args, api, extraOptions);
+};
+
 export const api = createApi({
-  baseQuery: fetchBaseQuery({
-    baseUrl: process.env.NEXT_PUBLIC_BASE_API_URL,
-  }),
+  baseQuery,
   reducerPath: "api",
   tagTypes: [
     "Standings",
@@ -499,6 +530,50 @@ export const api = createApi({
         }
       },
     }),
+
+    // the signed-in user's favorite teams and leagues
+    getFavorites: build.query<Favorites, void>({
+      query: () => ({
+        url: `/me/favorites`,
+        method: "GET",
+        credentials: "include", // sends the login cookie to the API
+      }),
+      transformResponse: (raw: unknown) => favoritesSchema.parse(raw),
+      async onQueryStarted(_, { queryFulfilled }) {
+        await withToast(queryFulfilled, {
+          error: "Failed to get your favorites.",
+        });
+      },
+    }),
+
+    // adds or removes one favorite
+    setFavorite: build.mutation<
+      void,
+      { kind: "teams" | "leagues"; name: string; isFavorite: boolean }
+    >({
+      query: ({ kind, name, isFavorite }) => ({
+        url: `/me/favorites/${kind}/${encodeURIComponent(name)}`,
+        method: isFavorite ? "PUT" : "DELETE",
+        credentials: "include",
+      }),
+      async onQueryStarted(
+        { kind, name, isFavorite },
+        { dispatch, queryFulfilled },
+      ) {
+        // Update the star straight away, and put it back if the request fails
+        const change = dispatch(
+          api.util.updateQueryData("getFavorites", undefined, (favorites) => {
+            const others = favorites[kind].filter((item) => item !== name);
+            favorites[kind] = isFavorite ? [...others, name] : others;
+          }),
+        );
+        queryFulfilled.catch(() => change.undo());
+
+        await withToast(queryFulfilled, {
+          error: "Failed to update your favorites.",
+        });
+      },
+    }),
   }),
 });
 
@@ -531,6 +606,8 @@ export const {
   useGetUpcomingLineupsQuery,
   useGetLeagueTeamStatsQuery,
   useGetSessionQuery,
+  useGetFavoritesQuery,
+  useSetFavoriteMutation,
 } = api;
 
 export const { endpoints } = api;
