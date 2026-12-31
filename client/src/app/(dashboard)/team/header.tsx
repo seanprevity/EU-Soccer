@@ -13,6 +13,7 @@ import { useDispatch } from "react-redux";
 import { useAppSelector } from "@/state/redux";
 import { setTab } from "@/state";
 import { League } from "@epl/shared";
+import FavoriteButton from "@/components/favoriteButton";
 
 const Header = ({
   team,
@@ -53,9 +54,12 @@ const Header = ({
           />
         </div>
         <div className="text-center sm:text-left">
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 dark:text-gray-100 tracking-tight text-center sm:text-left">
-            {team}
-          </h1>
+          <div className="flex items-center justify-center gap-1 sm:justify-start">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 dark:text-gray-100 tracking-tight text-center sm:text-left">
+              {team}
+            </h1>
+            <FavoriteButton kind="teams" name={team} />
+          </div>
           {league && (
             <Link
               href={`/league/${league.name.split(" ").join("_")}`}

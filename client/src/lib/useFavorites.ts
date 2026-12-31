@@ -1,15 +1,11 @@
-type Favorites = { teams: string[]; leagues: string[] };
+import type { Favorites } from "@epl/shared";
+import { useGetFavoritesQuery, useGetSessionQuery } from "@/state/api";
 
 const NO_FAVORITES: Favorites = { teams: [], leagues: [] };
 
-// Only for building the menu locally. Production never shows these.
-const SAMPLE_FAVORITES: Favorites = {
-  teams: ["Arsenal", "Everton"],
-  leagues: ["Premier League", "Serie A"],
-};
-
-// TODO: replace the body with the GET /me/favorites query once the API has it
+// The signed-in user's favorites. Empty while loading, or when signed out.
 export function useFavorites(): Favorites {
-  if (process.env.NODE_ENV === "development") return SAMPLE_FAVORITES;
-  return NO_FAVORITES;
+  const { data: user } = useGetSessionQuery();
+  const { data: favorites } = useGetFavoritesQuery(undefined, { skip: !user });
+  return favorites ?? NO_FAVORITES;
 }

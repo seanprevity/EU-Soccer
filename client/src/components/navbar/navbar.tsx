@@ -6,6 +6,7 @@ import { useState } from "react";
 import AccountMenu from "./accountMenu";
 import { FavoriteLeaguesMenu, FavoriteTeamsMenu } from "./favoritesMenu";
 import { ChevronUp, MenuLines } from "./icons";
+import { cn } from "@/lib/utils";
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -22,7 +23,10 @@ export default function Navbar() {
         onClick={() => setIsHidden(false)}
         aria-label="Show navigation bar"
         title="Show navigation bar"
-        className="absolute left-0 top-0 z-40 flex size-6 cursor-pointer items-center justify-center text-gray-500 transition-colors hover:text-gray-900 md:left-7 md:top-7 md:size-7 dark:text-gray-400 dark:hover:text-gray-100"
+        className={cn(
+          "absolute left-0 top-0 z-40 flex size-6 cursor-pointer items-center justify-center text-gray-500 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100",
+          pathname === "/" && "md:left-4 md:top-6 md:size-7",
+        )}
       >
         <MenuLines className="size-4 md:size-5" />
       </button>
