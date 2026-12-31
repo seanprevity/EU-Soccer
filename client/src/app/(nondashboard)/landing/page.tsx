@@ -1,7 +1,6 @@
 "use client";
 
 import { setPriority } from "@/state";
-import React from "react";
 import Table from "./table";
 import { useAppSelector } from "@/state/redux";
 import { useDispatch } from "react-redux";

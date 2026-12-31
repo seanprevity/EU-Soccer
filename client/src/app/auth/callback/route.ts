@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { cookies } from "next/headers";
+import { safePath } from "@/lib/safePath";
 
 // Google sends the user back here with a one-time code, which we swap for a session
 export async function GET(request: NextRequest) {
@@ -17,5 +19,9 @@ export async function GET(request: NextRequest) {
     console.error("Could not finish Google sign-in", error);
     return NextResponse.redirect(`${origin}/login?error=1`);
   }
-  return NextResponse.redirect(`${origin}/login`);
+  const cookieStore = await cookies();
+  const next = safePath(cookieStore.get("auth_next")?.value, origin);
+  cookieStore.delete({ name: "auth_next", path: "/auth" });
+
+  return NextResponse.redirect(`${origin}${next}`);
 }
