@@ -122,6 +122,14 @@
   --sidebar-ring: oklch(0.556 0 0);
 } */
 
+/* 0 on pages without the navbar, like sign-in */
+:root {
+  --navbar-height: 0px;
+}
+:root:has([data-navbar]) {
+  --navbar-height: 3rem;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

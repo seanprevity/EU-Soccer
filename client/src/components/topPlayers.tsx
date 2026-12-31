@@ -5,6 +5,8 @@ import Image from "next/image";
 import { useGetTopPlayersQuery } from "@/state/api";
 import { getLogoFile } from "@/lib/utils";
 import { TopPlayerCategory } from "@epl/shared";
+import { teamHref } from "@/lib/links";
+import Link from "next/link";
 
 const TOP_PLAYER_CATEGORIES: {
   key: TopPlayerCategory;
@@ -98,17 +100,20 @@ export default function TopPlayers({
                   <span className="truncate font-medium text-sm text-gray-800 dark:text-gray-200">
                     {p.player}
                   </span>
-                  <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-300">
+                  <Link
+                    href={teamHref(p.team)}
+                    className="flex min-w-0 items-center gap-1 text-xs text-gray-500 no-underline hover:underline dark:text-gray-300"
+                  >
                     <div className="relative w-[16px] h-[16px] flex-shrink-0">
                       <Image
                         src={`/${getLogoFile(p.team)}`}
-                        alt={`${p.team} logo`}
+                        alt=""
                         fill
                         className="object-contain"
                       />
                     </div>
                     <span className="truncate">{p.team}</span>
-                  </div>
+                  </Link>
                 </div>
               </div>
               <div className="ml-2 flex shrink-0 flex-col items-end leading-tight">

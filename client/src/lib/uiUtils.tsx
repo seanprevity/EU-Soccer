@@ -10,6 +10,7 @@ import {
   TeamLineup,
   TeamStats,
 } from "@epl/shared";
+import { teamHref } from "./links";
 
 export const renderForm = (formString: string | null) => {
   if (!formString) return null;
@@ -438,7 +439,7 @@ export function TeamStatsCard({
       </div>
       <h3 className="text-2xl font-bold text-center dark:text-gray-200">
         <Link
-          href={`/team/${teamStandings.name.split(" ").join("_")}`}
+          href={teamHref(teamStandings.name)}
           className="no-underline gap-2 hover:opacity-60 transition-opacity"
         >
           {teamStandings.name}

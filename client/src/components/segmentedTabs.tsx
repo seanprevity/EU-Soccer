@@ -12,7 +12,7 @@ export type TabOption<K extends string> = {
   dotLabel?: string;
 };
 
-export type TabVariant = "segmented" | "underline";
+export type TabVariant = "segmented" | "underline" | "navbar";
 
 type SegmentedTabsProps<K extends string> = {
   options: readonly TabOption<K>[];
@@ -45,6 +45,14 @@ const VARIANTS: Record<
     tab: "relative z-10 border-b-2",
     selected: "border-gray-900 text-gray-900 dark:border-white dark:text-white",
     idle: "border-transparent text-gray-500 enabled:hover:border-gray-300 enabled:hover:text-gray-800 dark:text-gray-400 dark:enabled:hover:border-gray-600 dark:enabled:hover:text-gray-200",
+  },
+  // For the navbar's dark background
+  navbar: {
+    list: "mx-auto w-fit rounded-lg bg-white/10 p-0.5",
+    tab: "rounded-md focus-visible:-outline-offset-2 focus-visible:outline-white",
+    selected:
+      "bg-white text-[#38003c] shadow-sm focus-visible:outline-[#38003c] dark:bg-gray-700 dark:text-white dark:focus-visible:outline-white",
+    idle: "text-white/75 enabled:hover:text-white",
   },
 };
 

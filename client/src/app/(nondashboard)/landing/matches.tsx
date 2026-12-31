@@ -13,24 +13,30 @@ import {
   normalizeTeams,
   LEAGUES,
   getLeagueFile,
+  getLeagueCountry,
   cn,
   getResultColors,
 } from "@/lib/utils";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useMatchesByDate } from "@/hooks/useMatchesByDate";
 import { PastMatchesList } from "./pastMatches";
 import { useAppSelector } from "@/state/redux";
 import { useDispatch } from "react-redux";
 import { setMatchDate } from "@/state";
 import { edgeFor, matchColors } from "@/lib/array";
-import { H2H, LiveMatch, UpcomingMatch } from "@epl/shared";
+import { H2H, LiveMatch, UpcomingMatch, MatchPreview } from "@epl/shared";
 import { LiveDot } from "@/components/liveBadges";
 import { RedCardBadge } from "@/lib/uiUtils";
+import { Star } from "lucide-react";
+import { leagueHref } from "@/lib/links";
+import { useFavorites, useFavoritesLoading } from "@/lib/useFavorites";
+import FavoriteMark from "@/components/favoriteMark";
+import { ChevronDown } from "@/components/navbar/icons";
 
 function TeamBlock({ team, reds = 0 }: { team: string; reds?: number }) {
   return (
     <div className="flex flex-col items-center gap-1 w-2/5 font-semibold text-sm text-gray-800 dark:text-gray-300 text-center">
-      <div className="relative w-6 h-6 mb-1">
+      <div className="relative w-6 h-6">
         <Image
           src={`/${getLogoFile(team)}`}
           alt={`${team} logo`}
@@ -39,7 +45,9 @@ function TeamBlock({ team, reds = 0 }: { team: string; reds?: number }) {
         />
         <RedCardBadge count={reds} />
       </div>
-      <span>{team}</span>
+      <span>
+        {team} <FavoriteMark kind="teams" name={team} />
+      </span>
     </div>
   );
 }
@@ -121,40 +129,22 @@ function UpcomingMatchCard({
     { key: "away", count: awayWins, color: colors.away.bg },
   ];
 
-  const teamBlock = (team: string) => (
-    <div className="flex flex-col items-center gap-1 w-2/5 font-semibold text-sm text-gray-800 dark:text-gray-300 text-center">
-      <div className="relative w-6 h-6 mb-1">
-        <Image
-          src={`/${getLogoFile(team)}`}
-          alt={`${team} logo`}
-          fill
-          className="object-contain"
-        />
-      </div>
-      <span>{team}</span>
-    </div>
-  );
-
   return (
     <Link href={`/match/${m.id}`} className="no-underline">
-      <div className="p-4 rounded-md bg-[#f8f8f8] dark:bg-gray-700/40 transition-transform duration-200 ease-in-out hover:-translate-y-[2px] hover:shadow-lg">
+      <div className="px-3 py-2.5 rounded-md bg-[#f8f8f8] dark:bg-gray-700/40 transition-transform duration-200 ease-in-out hover:-translate-y-[2px] hover:shadow-lg">
         <div className="flex items-center justify-between mb-2">
-          {teamBlock(m.homeTeam)}
-          <span className="text-gray-600 dark:text-gray-400 font-normal text-sm mx-2">
-            vs
+          <TeamBlock team={m.homeTeam} />
+          <span className="mx-2 shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums text-gray-700 dark:text-gray-200">
+            {new Date(m.matchDate).toLocaleTimeString([], {
+              hour: "numeric",
+              minute: "2-digit",
+            })}
           </span>
-          {teamBlock(m.awayTeam)}
+          <TeamBlock team={m.awayTeam} />
         </div>
 
-        <p className="text-sm text-gray-600 dark:text-gray-200 mb-3 text-center">
-          {new Date(m.matchDate).toLocaleTimeString([], {
-            hour: "numeric",
-            minute: "2-digit",
-          })}{" "}
-        </p>
-
         {/* Head to head */}
-        <div className="rounded bg-white p-3 dark:bg-gray-700">
+        <div className="rounded bg-white px-2.5 py-1.5 dark:bg-gray-700">
           {h2hLoading ? (
             <p className="text-center text-[0.7rem] text-gray-400 dark:text-gray-200">
               Loading H2H…
@@ -165,17 +155,17 @@ function UpcomingMatchCard({
             </p>
           ) : (
             <>
-              <p className="mb-1.5 text-center text-[0.65rem] font-medium uppercase tracking-wide text-gray-500 dark:text-gray-300">
-                Head to head · {total} {total === 1 ? "meeting" : "meetings"}
+              <p className="text-center text-[0.65rem] font-medium uppercase tracking-wide text-gray-500 dark:text-gray-300">
+                Head to head
               </p>
-              <div className="mb-1.5 grid grid-cols-3 items-center text-[0.7rem] text-gray-500 dark:text-gray-300">
+              <div className="mb-1 grid grid-cols-3 items-center text-[0.7rem] text-gray-500 dark:text-gray-300">
                 <span className="flex min-w-0 items-center gap-1">
                   <Image
                     src={`/${getLogoFile(m.homeTeam)}`}
                     alt={`${m.homeTeam} logo`}
                     width={20}
                     height={20}
-                    className="h-6 w-6 shrink-0 object-contain"
+                    className="h-5 w-5 shrink-0 object-contain"
                   />
                   <span className="text-sm font-bold tabular-nums text-gray-900 dark:text-white">
                     {homeWins}
@@ -202,7 +192,7 @@ function UpcomingMatchCard({
                     alt={`${m.awayTeam} logo`}
                     width={20}
                     height={20}
-                    className="h-6 w-6 shrink-0 object-contain"
+                    className="h-5 w-5 shrink-0 object-contain"
                   />
                 </span>
               </div>
@@ -235,6 +225,130 @@ function UpcomingMatchCard({
         </div>
       </div>
     </Link>
+  );
+}
+
+// Favorite leagues first, by name. The rest keep their usual order.
+function sortLeagues(favoriteLeagues: string[]): string[] {
+  const favorites = LEAGUES.filter((league) =>
+    favoriteLeagues.includes(league),
+  );
+  const others = LEAGUES.filter((league) => !favoriteLeagues.includes(league));
+  favorites.sort((a, b) => a.localeCompare(b));
+  return [...favorites, ...others];
+}
+
+function LeagueTitle({ league }: { league: string }) {
+  return (
+    <span className="flex min-w-0 items-center gap-2">
+      <Link
+        href={leagueHref(league)}
+        className="flex min-w-0 items-center gap-2 no-underline transition-opacity hover:opacity-80"
+      >
+        <div className="relative h-8 w-8 flex-shrink-0">
+          <Image
+            src={getLeagueFile(league)}
+            alt=""
+            fill
+            className="object-contain"
+          />
+        </div>
+        <span className="flex min-w-0 flex-col">
+          <span className="flex min-w-0 items-center gap-2 leading-tight">
+            <span className="truncate">{league}</span>
+            <FavoriteMark kind="leagues" name={league} />
+          </span>
+          <span className="truncate pl-2 text-xs font-normal text-gray-500 dark:text-gray-400">
+            {getLeagueCountry(league)}
+          </span>
+        </span>
+      </Link>
+    </span>
+  );
+}
+
+function FavoritesTitle() {
+  return (
+    <span className="flex items-center gap-2">
+      <span className="flex h-8 w-8 items-center justify-center">
+        <Star className="size-6 fill-current text-amber-500 dark:text-amber-400" />
+      </span>
+      Favorites
+    </span>
+  );
+}
+
+// One collapsible group: finished matches, then live, then upcoming. Nothing if it has none.
+function MatchGroup({
+  name,
+  title,
+  finished,
+  inPlay,
+  scheduled,
+  h2hMap,
+  h2hLoading,
+  isOpen,
+  onToggle,
+}: {
+  name: string; // read out by screen readers
+  title: React.ReactNode;
+  finished: MatchPreview[];
+  inPlay: LiveMatch[];
+  scheduled: UpcomingMatch[];
+  h2hMap: Map<string, H2H>;
+  h2hLoading: boolean;
+  isOpen: boolean;
+  onToggle: () => void;
+}) {
+  const count = finished.length + inPlay.length + scheduled.length;
+  if (count === 0) return null;
+
+  return (
+    <div>
+      <div
+        className={cn(
+          "flex items-center justify-between gap-3",
+          isOpen && "mb-2",
+        )}
+      >
+        <h2 className="min-w-0 text-xl font-bold text-[#38003c] dark:text-gray-300">
+          {title}
+        </h2>
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={isOpen}
+          aria-label={`${name}, ${count} ${count === 1 ? "match" : "matches"}`}
+          title={isOpen ? "Hide matches" : "Show matches"}
+          className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 text-sm font-semibold tabular-nums text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-gray-100"
+        >
+          {count}
+          <ChevronDown
+            className={cn(
+              "size-5 transition-transform duration-200",
+              isOpen && "rotate-180",
+            )}
+          />
+        </button>
+      </div>
+
+      {isOpen && (
+        <div className="flex flex-col gap-3">
+          {finished.length > 0 && <PastMatchesList matches={finished} />}
+          {inPlay.map((match) => (
+            <LiveMatchCard key={match.espnId} match={match} />
+          ))}
+          {scheduled.map((m) => (
+            <UpcomingMatchCard
+              key={m.id}
+              match={m}
+              h2h={h2hMap.get(normalizeTeams(m.homeTeam, m.awayTeam))}
+              h2hLoading={h2hLoading}
+            />
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -349,7 +463,41 @@ export default function Matches() {
       : daysFromToday === 0
         ? "No matches today."
         : "No matches scheduled.";
-  const isLoading = isUpcomingLoading || isPastLoading;
+
+  // Waits for favorites too, so the list doesn't reorder itself after it appears
+  const isFavoritesLoading = useFavoritesLoading();
+  const isLoading = isUpcomingLoading || isPastLoading || isFavoritesLoading;
+
+  const favorites = useFavorites();
+  const leagues = sortLeagues(favorites.leagues);
+
+  const leagueGroups = leagues.map((league) => ({
+    league,
+    finished: past.byLeague[league],
+    inPlay: live.byLeague[league] ?? [],
+    // A match that has gone live is still in the upcoming list for a while, so skip it there
+    scheduled: upcoming.byLeague[league].filter(
+      (match) => !live.fixtures.has(`${match.homeTeam}|${match.awayTeam}`),
+    ),
+  }));
+
+  // Kept here rather than in each group, so it survives changing the day
+  const [collapsed, setCollapsed] = useState<string[]>([]);
+
+  function toggleGroup(name: string) {
+    if (collapsed.includes(name)) {
+      setCollapsed(collapsed.filter((item) => item !== name));
+    } else {
+      setCollapsed([...collapsed, name]);
+    }
+  }
+
+  function hasFavoriteTeam(match: { homeTeam: string; awayTeam: string }) {
+    return (
+      favorites.teams.includes(match.homeTeam) ||
+      favorites.teams.includes(match.awayTeam)
+    );
+  }
 
   return (
     <section className="w-full max-w-full p-4 md:p-6 bg-white dark:bg-gray-800 rounded-lg shadow-md lg:flex lg:h-full lg:flex-col">
@@ -415,47 +563,41 @@ export default function Matches() {
             {emptyMessage}
           </p>
         ) : (
-          LEAGUES.map((league) => {
-            const finished = past.byLeague[league];
-            const inPlay = live.byLeague[league] ?? [];
-            const scheduled = upcoming.byLeague[league].filter(
-              (match) =>
-                !live.fixtures.has(`${match.homeTeam}|${match.awayTeam}`),
-            );
-            if (!finished.length && !inPlay.length && !scheduled.length)
-              return null;
-            return (
-              <div key={league}>
-                <h2 className="flex items-center justify-center gap-2 text-2xl font-bold text-[#38003c] dark:text-gray-300 mb-3 border-b border-gray-200 dark:border-gray-400 pb-1">
-                  <div className="relative h-[40px] w-[40px] flex-shrink-0">
-                    <Image
-                      src={getLeagueFile(league)}
-                      alt={`${league} logo`}
-                      fill
-                      className="object-contain"
-                    />
-                  </div>
-                  <span>{league}</span>
-                </h2>
-                <div className="flex flex-col gap-4">
-                  {finished.length > 0 && (
-                    <PastMatchesList matches={finished} />
-                  )}
-                  {inPlay.map((match) => (
-                    <LiveMatchCard key={match.espnId} match={match} />
-                  ))}
-                  {scheduled.map((m) => (
-                    <UpcomingMatchCard
-                      key={m.id}
-                      match={m}
-                      h2h={h2hMap.get(normalizeTeams(m.homeTeam, m.awayTeam))}
-                      h2hLoading={isH2HFetching}
-                    />
-                  ))}
-                </div>
-              </div>
-            );
-          })
+          <>
+            {/* Favorite teams' matches, which also appear under their league */}
+            <MatchGroup
+              name="Favorites"
+              title={<FavoritesTitle />}
+              finished={leagueGroups
+                .flatMap((group) => group.finished)
+                .filter(hasFavoriteTeam)}
+              inPlay={leagueGroups
+                .flatMap((group) => group.inPlay)
+                .filter(hasFavoriteTeam)}
+              scheduled={leagueGroups
+                .flatMap((group) => group.scheduled)
+                .filter(hasFavoriteTeam)}
+              h2hMap={h2hMap}
+              h2hLoading={isH2HFetching}
+              isOpen={!collapsed.includes("Favorites")}
+              onToggle={() => toggleGroup("Favorites")}
+            />
+
+            {leagueGroups.map((group) => (
+              <MatchGroup
+                key={group.league}
+                name={group.league}
+                title={<LeagueTitle league={group.league} />}
+                finished={group.finished}
+                inPlay={group.inPlay}
+                scheduled={group.scheduled}
+                h2hMap={h2hMap}
+                h2hLoading={isH2HFetching}
+                isOpen={!collapsed.includes(group.league)}
+                onToggle={() => toggleGroup(group.league)}
+              />
+            ))}
+          </>
         )}
       </div>
     </section>

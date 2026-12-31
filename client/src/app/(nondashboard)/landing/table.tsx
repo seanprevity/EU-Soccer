@@ -10,6 +10,7 @@ import { StandingType } from "@/lib/liveStandings";
 import LeagueTable from "@/components/leagueTable";
 import TopPlayers from "@/components/topPlayers";
 import Link from "next/link";
+import { leagueHref } from "@/lib/links";
 
 export default function Table() {
   const dispatch = useDispatch();
@@ -72,9 +73,9 @@ export default function Table() {
             })}
           </div>
 
-          <div className="ml-auto hidden shrink-0 items-center gap-2 sm:flex">
+          <div className="ml-auto flex shrink-0 items-center gap-2">
             <Link
-              href={`/league/${league.split(" ").join("_")}`}
+              href={leagueHref(league)}
               className="flex items-center gap-2 no-underline transition-opacity hover:opacity-80"
             >
               <div

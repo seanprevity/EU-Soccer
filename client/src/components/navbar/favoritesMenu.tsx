@@ -8,12 +8,9 @@ import { useFavorites } from "@/lib/useFavorites";
 import { getLeagueFile, getLogoFile } from "@/lib/utils";
 import Dropdown from "./dropdown";
 import { ChevronDown, Star } from "./icons";
+import { leagueHref, teamHref } from "@/lib/links";
 
 type Item = { name: string; href: string; logo: string };
-
-function toSlug(name: string): string {
-  return name.split(" ").join("_");
-}
 
 function ItemLink({ item }: { item: Item }) {
   return (
@@ -93,7 +90,7 @@ export function FavoriteTeamsMenu() {
   const favorites = useFavorites();
   const items = favorites.teams.map((name) => ({
     name,
-    href: `/team/${toSlug(name)}`,
+    href: teamHref(name),
     logo: `/${getLogoFile(name)}`,
   }));
 
@@ -104,7 +101,7 @@ export function FavoriteLeaguesMenu() {
   const favorites = useFavorites();
   const items = favorites.leagues.map((name) => ({
     name,
-    href: `/league/${toSlug(name)}`,
+    href: leagueHref(name),
     logo: getLeagueFile(name),
   }));
 
