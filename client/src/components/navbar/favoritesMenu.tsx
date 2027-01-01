@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useGetSessionQuery } from "@/state/api";
@@ -8,6 +7,7 @@ import { useFavorites } from "@/lib/useFavorites";
 import { getLeagueFile, getLogoFile } from "@/lib/utils";
 import Dropdown from "./dropdown";
 import { ChevronDown, Star } from "./icons";
+import ItemLogo from "./itemLogo";
 import { leagueHref, teamHref } from "@/lib/links";
 
 type Item = { name: string; href: string; logo: string };
@@ -18,18 +18,7 @@ function ItemLink({ item }: { item: Item }) {
       href={item.href}
       className="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] text-gray-800 no-underline hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700"
     >
-      {/* White circle, so dark logos stay visible in dark mode */}
-      <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-white">
-        <span className="relative size-4.5">
-          <Image
-            src={item.logo}
-            alt=""
-            fill
-            sizes="18px"
-            className="object-contain"
-          />
-        </span>
-      </span>
+      <ItemLogo src={item.logo} />
       <span className="truncate">{item.name}</span>
     </Link>
   );

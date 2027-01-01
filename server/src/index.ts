@@ -10,6 +10,7 @@ import h2hRoutes from "./modules/h2h/h2h.routes";
 import teamStatsRoutes from "./modules/teamstats/teamstats.routes";
 import teamsRoutes from "./modules/teams/teams.routes";
 import squadRoutes from "./modules/squads/squads.routes";
+import searchRoutes from "./modules/search/search.routes";
 import meRoutes from "./modules/me/me.routes";
 import { env } from "./config/env";
 import { errorHandler, notFound } from "./middleware/errorHandler";
@@ -36,6 +37,7 @@ app.use("/h2h", h2hRoutes);
 app.use("/teamstats", teamStatsRoutes);
 app.use("/teams", teamsRoutes);
 app.use("/squad", squadRoutes);
+app.use("/search", searchRoutes);
 app.use("/me", meRoutes);
 
 app.use(notFound);
