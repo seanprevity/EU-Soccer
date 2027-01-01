@@ -14,3 +14,8 @@ export function leagueHref(league: string): string {
 export function pickemHref(league: string): string {
   return `/pickem?league=${toSlug(league)}`;
 }
+
+// Keeps the league, so that going back to the picks returns to it
+export function pickemRecordHref(league: string): string {
+  return `${pickemHref(league)}&view=record`;
+}

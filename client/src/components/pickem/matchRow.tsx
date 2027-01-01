@@ -7,7 +7,8 @@ import { Check, Lock, X } from "lucide-react";
 import { hasKickedOff, useHasKickedOff } from "@/hooks/useHasKickedOff";
 import { pickemHref } from "@/lib/links";
 import {
-  choiceLabel,
+  describePick,
+  formatKickoff,
   getErrorMessage,
   getResult,
   PICK_CHOICES,
@@ -15,17 +16,6 @@ import {
 import { useSetPickMutation } from "@/state/api";
 import { PickButton } from "./pickButton";
 import { UsernameDialog } from "./usernameDialog";
-
-// In the visitor's own time zone
-function formatKickoff(kickoff: string): string {
-  return new Date(kickoff).toLocaleString([], {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
 
 function MatchStatus({
   match,
@@ -159,7 +149,7 @@ export function MatchRow({
             key={choice}
             match={match}
             choice={choice}
-            record={records.get(choiceLabel(match, choice))}
+            record={records.get(describePick(match, choice))}
             isMine={choice === myPick}
             result={result}
             isLocked={isLocked}

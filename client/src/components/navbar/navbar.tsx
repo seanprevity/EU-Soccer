@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Trophy } from "lucide-react";
+import { ListChecks } from "lucide-react";
 import AccountMenu from "./accountMenu";
 import { FavoriteLeaguesMenu, FavoriteTeamsMenu } from "./favoritesMenu";
 import SearchBar from "./searchBar";
@@ -40,7 +40,6 @@ function PickemLink({ isCurrent }: { isCurrent: boolean }) {
       aria-current={isCurrent ? "page" : undefined}
       className="mr-auto flex h-7 shrink-0 items-center gap-1.5 rounded-md bg-white/10 px-1.5 text-[13px] font-medium text-white/85 no-underline transition-colors hover:bg-gray-950 hover:text-white sm:px-2"
     >
-      <Trophy aria-hidden="true" className="size-4 sm:size-3.5" />
       <span className="hidden sm:inline">Pick &apos;em</span>
     </Link>
   );

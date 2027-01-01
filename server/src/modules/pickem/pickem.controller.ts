@@ -3,6 +3,8 @@ import type {
   ApiError,
   Matchweek,
   MyPick,
+  PickemHistory,
+  PickemRecord,
   Profile,
   UserPick,
 } from "@epl/shared";
@@ -17,9 +19,14 @@ import {
 } from "./picks.service";
 import { getUsernameService, saveUsernameService } from "./profile.service";
 import {
+  getPickemHistoryService,
+  getPickemRecordService,
+} from "./record.service";
+import {
   getMatchPicksSchemas,
   getMatchweekSchemas,
   getMyPicksSchemas,
+  getPickemHistorySchemas,
   removePickSchemas,
   savePickSchemas,
   saveProfileSchemas,
@@ -100,6 +107,24 @@ export const getMyPicks = async (
 ): Promise<void> => {
   const { league, matchday } = res.locals.validated.query;
   res.json(await getMyPicksService(res.locals.user.id, league, matchday));
+};
+
+export const getPickemRecord = async (
+  _req: Request,
+  res: Response<PickemRecord[], Authenticated>,
+): Promise<void> => {
+  res.json(await getPickemRecordService(res.locals.user.id));
+};
+
+export const getPickemHistory = async (
+  _req: Request,
+  res: Response<
+    PickemHistory,
+    Authenticated & Validated<typeof getPickemHistorySchemas>
+  >,
+): Promise<void> => {
+  const { query } = res.locals.validated;
+  res.json(await getPickemHistoryService(res.locals.user.id, query));
 };
 
 export const getMatchweek = async (
