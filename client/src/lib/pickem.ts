@@ -68,7 +68,7 @@ export function getRecords(standings: Standing[]): Map<string, string> {
   return records;
 }
 
-// Uses the final scores, like the rows do, because the server marks picks up to a few hours later
+// Uses the final scores, like the rows do, so the two always agree
 export function countCorrect(matches: PickemMatch[], picks: MyPick[]) {
   let correct = 0;
   let scored = 0;

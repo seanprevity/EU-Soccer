@@ -180,6 +180,9 @@ export const runFullUpdate = async (
       importEspnMatchesService(l.name, l.espnLeague, daysAgo(3)),
     );
 
+  // Score picks against the saved results, even if an import failed
+  await runStep(results, STEP.picks, "All leagues", scorePicksService);
+
   // Standings are built from the matches table, so they wait for the import
   for (const l of leagues)
     await runStep(

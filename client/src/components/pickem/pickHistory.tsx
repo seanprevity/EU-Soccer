@@ -1,7 +1,7 @@
 "use client";
 
 import type { PickemHistoryPick } from "@epl/shared";
-import { Check, Clock, X } from "lucide-react";
+import { Clock } from "lucide-react";
 import { seasonLabel } from "@/components/matchHistory";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,31 +14,6 @@ import { useGetPickemHistoryInfiniteQuery } from "@/state/api";
 import { note } from "./matchweekSection";
 import { PickButton } from "./pickButton";
 
-function PickOutcome({ isCorrect }: { isCorrect: boolean | null }) {
-  if (isCorrect === null) {
-    return (
-      <span className="flex items-center gap-1 font-semibold text-gray-600 dark:text-gray-300">
-        <Clock aria-hidden="true" className="size-4" />
-        Waiting
-      </span>
-    );
-  }
-  if (isCorrect) {
-    return (
-      <span className="flex items-center gap-1 font-semibold text-green-700 dark:text-green-400">
-        <Check aria-hidden="true" className="size-4" />
-        Right
-      </span>
-    );
-  }
-  return (
-    <span className="flex items-center gap-1 font-semibold text-red-700 dark:text-red-300">
-      <X aria-hidden="true" className="size-4" />
-      Wrong
-    </span>
-  );
-}
-
 // The same three cards as on the Picks view, but only to look at
 function PickRow({ pick }: { pick: PickemHistoryPick }) {
   const { homeTeam, awayTeam, homeScore, awayScore } = pick;
@@ -48,14 +23,16 @@ function PickRow({ pick }: { pick: PickemHistoryPick }) {
     <li className="py-3">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-gray-600 dark:text-gray-300">
         <time dateTime={pick.kickoff}>{formatKickoff(pick.kickoff)}</time>
-        <div className="flex items-center gap-3">
-          {result !== null && (
-            <span className="font-semibold text-gray-900 tabular-nums dark:text-gray-100">
-              Final score {homeScore}–{awayScore}
-            </span>
-          )}
-          <PickOutcome isCorrect={pick.isCorrect} />
-        </div>
+        {result === null ? (
+          <span className="flex items-center gap-1 font-semibold">
+            <Clock aria-hidden="true" className="size-4" />
+            Waiting
+          </span>
+        ) : (
+          <span className="font-semibold text-gray-900 tabular-nums dark:text-gray-100">
+            Final score {homeScore}–{awayScore}
+          </span>
+        )}
       </div>
 
       <div
@@ -70,7 +47,6 @@ function PickRow({ pick }: { pick: PickemHistoryPick }) {
             choice={choice}
             record={null}
             isMine={choice === pick.pick}
-            isCorrect={pick.isCorrect}
             result={result}
             isLocked
             isBusy={false}

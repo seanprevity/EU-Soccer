@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { PickChoice, PickemMatch } from "@epl/shared";
-import { Check, Lock, X } from "lucide-react";
+import { Lock } from "lucide-react";
 import { hasKickedOff, useHasKickedOff } from "@/hooks/useHasKickedOff";
 import { pickemHref } from "@/lib/links";
 import {
@@ -36,23 +36,6 @@ function MatchStatus({
     <span className="flex items-center gap-1">
       <Lock aria-hidden="true" className="size-3.5" />
       Picks locked
-    </span>
-  );
-}
-
-function MyResult({ isCorrect }: { isCorrect: boolean }) {
-  if (isCorrect) {
-    return (
-      <span className="flex items-center gap-1 font-semibold text-green-700 dark:text-green-400">
-        <Check aria-hidden="true" className="size-4" />
-        You got it right
-      </span>
-    );
-  }
-  return (
-    <span className="flex items-center gap-1 font-semibold text-red-700 dark:text-red-300">
-      <X aria-hidden="true" className="size-4" />
-      You got it wrong
     </span>
   );
 }
@@ -175,12 +158,6 @@ export function MatchRow({
           onSaved={handleUsernameSaved}
           onClose={() => setWaitingPick(null)}
         />
-      )}
-
-      {result !== null && myPick !== null && (
-        <div className="mt-2 flex justify-center text-xs">
-          <MyResult isCorrect={myPick === result} />
-        </div>
       )}
     </li>
   );

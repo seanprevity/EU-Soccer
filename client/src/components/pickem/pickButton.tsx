@@ -1,5 +1,4 @@
 import type { PickChoice, PickemMatch } from "@epl/shared";
-import { Check } from "lucide-react";
 import { TeamLogo } from "@/components/league/teamLogo";
 import { matchColorsOnDark } from "@/lib/array";
 import { cn } from "@/lib/utils";
@@ -10,10 +9,15 @@ function glow(color: string): string {
   return `radial-gradient(ellipse 75% 65% at 50% 0%, ${color}b3, ${color}40 50%, transparent)`;
 }
 
-// A pick's border: indigo until it's scored, then green or red
-function myPickBorder(isCorrect: boolean | null): string {
-  if (isCorrect === null) return "border-indigo-400";
-  return isCorrect ? "border-green-500" : "border-red-500";
+// My pick is indigo until the match finishes. Then the right box is green, and my pick is red if it was wrong.
+function outcomeBorder(
+  choice: PickChoice,
+  isMine: boolean,
+  result: PickChoice | null,
+): string | false {
+  if (result === null) return isMine && "border-indigo-400";
+  if (choice === result) return "border-green-500";
+  return isMine && "border-red-500";
 }
 
 // One of a match's three results, with the share of people who picked it
@@ -22,7 +26,6 @@ export function PickButton({
   choice,
   record,
   isMine,
-  isCorrect = null,
   result,
   isLocked,
   isBusy,
@@ -32,7 +35,6 @@ export function PickButton({
   choice: PickChoice;
   record?: string | null; // "12W 3D 4L", once loaded. null leaves the line out.
   isMine: boolean;
-  isCorrect?: boolean | null; // colors my pick once it's scored
   result: PickChoice | null; // null until the match has finished
   isLocked: boolean;
   isBusy: boolean;
@@ -62,7 +64,7 @@ export function PickButton({
         "flex min-w-0 flex-col items-center gap-1 rounded-md border-2 border-transparent bg-[#101318] bg-origin-border px-1 py-2 text-xs text-gray-200 transition-colors sm:text-sm",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-500",
         !isLocked && "cursor-pointer hover:bg-[#1b2029]",
-        isMine && myPickBorder(isCorrect),
+        outcomeBorder(choice, isMine, result),
       )}
     >
       {choice !== "draw" && (
@@ -82,18 +84,8 @@ export function PickButton({
         </span>
       )}
       <span className="tabular-nums">{percentage}% picked</span>
-      {result !== null && (
-        // Invisible on the other two, which keeps the percentages level
-        <span
-          className={cn(
-            "flex items-center gap-0.5 font-semibold text-green-400",
-            choice !== result && "invisible",
-          )}
-        >
-          <Check aria-hidden="true" className="size-3.5" />
-          Result
-        </span>
-      )}
+      {/* The border's color shows this, which screen readers can't see */}
+      {choice === result && <span className="sr-only">Correct result</span>}
     </button>
   );
 }
