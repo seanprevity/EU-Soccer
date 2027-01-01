@@ -14,6 +14,9 @@
 }
 
 @theme inline {
+  --color-logo-circle: var(
+    --color-gray-400
+  ); /* behind logos, so dark and light ones both show */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-active), ui-sans-serif, system-ui, sans-serif;

@@ -51,6 +51,8 @@ import {
   teamStatsSchema,
   Favorites,
   favoritesSchema,
+  SearchResults,
+  searchResultsSchema,
 } from "@epl/shared";
 import { withToast } from "@/lib/utils";
 import { z } from "zod";
@@ -515,6 +517,16 @@ export const api = createApi({
       },
     }),
 
+    // teams and leagues whose name matches. No toast: the search bar shows its own error.
+    getSearchResults: build.query<SearchResults, { q: string }>({
+      query: ({ q }) => ({
+        url: `/search`,
+        method: "GET",
+        params: { q },
+      }),
+      transformResponse: (raw: unknown) => searchResultsSchema.parse(raw),
+    }),
+
     // Who is signed in (null if nobody). Comes from Next.js server.
     getSession: build.query<SessionUser | null, void>({
       async queryFn() {
@@ -605,6 +617,7 @@ export const {
   useGetLiveMatchQuery,
   useGetUpcomingLineupsQuery,
   useGetLeagueTeamStatsQuery,
+  useGetSearchResultsQuery,
   useGetSessionQuery,
   useGetFavoritesQuery,
   useSetFavoriteMutation,

@@ -27,7 +27,7 @@ function LeagueLogos() {
         <div
           key={league}
           title={league}
-          className="flex size-11 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-gray-200 dark:ring-gray-600"
+          className="flex size-11 items-center justify-center rounded-full bg-logo-circle shadow-sm"
         >
           <div className="relative size-7">
             <Image

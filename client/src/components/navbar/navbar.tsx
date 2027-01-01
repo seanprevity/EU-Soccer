@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import AccountMenu from "./accountMenu";
 import { FavoriteLeaguesMenu, FavoriteTeamsMenu } from "./favoritesMenu";
+import SearchBar from "./searchBar";
 import { SegmentedTabs } from "@/components/segmentedTabs";
 import { setPriority } from "@/state";
 import { useAppDispatch, useAppSelector } from "@/state/redux";
@@ -54,9 +55,10 @@ export default function Navbar() {
         </Link>
 
         {isHome && (
-          <HomeTabs className="absolute left-1/2 hidden -translate-x-1/2 lg:flex" />
+          <HomeTabs className="absolute left-1/2 hidden -translate-x-1/2 xl:flex" />
         )}
 
+        <SearchBar />
         <FavoriteTeamsMenu />
         <FavoriteLeaguesMenu />
         <AccountMenu />
@@ -64,7 +66,7 @@ export default function Navbar() {
 
       {/* Too narrow for one row: the tabs go underneath */}
       {isHome && (
-        <div className="px-2 pb-2 lg:hidden">
+        <div className="px-2 pb-2 xl:hidden">
           <HomeTabs />
         </div>
       )}
