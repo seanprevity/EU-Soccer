@@ -58,7 +58,7 @@ export function PickemView() {
         {view === "picks" && (
           <>
             <p className="mx-auto max-w-xl text-center text-sm text-balance text-gray-600 dark:text-gray-300">
-              Pick a winner or a draw for each match before it kicks off.
+              Pick the result for each match before it kicks off.
             </p>
 
             <SegmentedTabs

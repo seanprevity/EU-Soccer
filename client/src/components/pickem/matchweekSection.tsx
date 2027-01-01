@@ -17,7 +17,8 @@ import { MatchRow } from "./matchRow";
 
 const NO_PICKS: MyPick[] = [];
 
-export const card = "w-full rounded-lg bg-white p-3 shadow-md md:p-5 dark:bg-gray-800";
+export const card =
+  "w-full rounded-lg bg-white p-3 shadow-md md:p-5 dark:bg-gray-800";
 export const note = "py-4 text-center text-sm text-gray-600 dark:text-gray-300";
 
 function MatchweekNav({
@@ -143,7 +144,7 @@ export function MatchweekSection({ league }: { league: string }) {
 
       {scored > 0 && (
         <p className="mt-2 text-center text-sm font-semibold">
-          {correct} of {scored} correct
+          {correct} - {scored - correct}
         </p>
       )}
 

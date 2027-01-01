@@ -25,6 +25,7 @@ import {
 import client from "../lib/db";
 import { isRunning, sleepUntilStopped, stopOnSignals } from "./lifecycle";
 import { updateStandingsService } from "../modules/management/management.service";
+import { scorePicksService } from "../modules/pickem/scoring.service";
 import { curSeason } from "../config/map";
 import {
   liveLastTick,
@@ -144,6 +145,13 @@ async function finishMatches(
     console.log(`[live] updated standings for ${league}`);
   } catch (error) {
     console.error(`[live] failed updating standings for ${league}:`, error);
+  }
+
+  // score picks now, so records don't wait hours for the update worker
+  try {
+    await scorePicksService();
+  } catch (error) {
+    console.error(`[live] failed scoring picks for ${league}:`, error);
   }
 
   // delete finished matches from live table
