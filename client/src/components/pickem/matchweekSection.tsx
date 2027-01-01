@@ -17,8 +17,8 @@ import { MatchRow } from "./matchRow";
 
 const NO_PICKS: MyPick[] = [];
 
-const card = "w-full rounded-lg bg-white p-3 shadow-md md:p-5 dark:bg-gray-800";
-const note = "py-4 text-center text-sm text-gray-600 dark:text-gray-300";
+export const card = "w-full rounded-lg bg-white p-3 shadow-md md:p-5 dark:bg-gray-800";
+export const note = "py-4 text-center text-sm text-gray-600 dark:text-gray-300";
 
 function MatchweekNav({
   matchweek,

@@ -48,6 +48,13 @@ export const matchPicksQuerySchema = z.object({
   awayTeam: z.string().trim().min(1),
 });
 
+// How many people picked each result
+export const pickCountsSchema = z.object({
+  home: z.number(),
+  draw: z.number(),
+  away: z.number(),
+});
+
 export const pickemMatchSchema = z.object({
   fixtureId: z.number().nullable(), // null once the fixture has been played
   homeTeam: z.string(),
@@ -56,7 +63,7 @@ export const pickemMatchSchema = z.object({
   isLocked: z.boolean(),
   homeScore: z.number().nullable(), // null until the match has finished
   awayScore: z.number().nullable(),
-  counts: z.object({ home: z.number(), draw: z.number(), away: z.number() }),
+  counts: pickCountsSchema,
 });
 export type PickemMatch = z.infer<typeof pickemMatchSchema>;
 
@@ -82,3 +89,46 @@ export const userPickSchema = z.object({
   pick: pickChoiceSchema,
 });
 export type UserPick = z.infer<typeof userPickSchema>;
+
+// One season and league of my pick 'em record
+export const pickemRecordSchema = z.object({
+  season: z.string(),
+  league: z.string(),
+  correct: z.number(),
+  scored: z.number(), // right or wrong, so correct ones are included
+  waiting: z.number(), // not played or not scored yet
+});
+export type PickemRecord = z.infer<typeof pickemRecordSchema>;
+
+export const pickemHistoryQuerySchema = z.object({
+  // Left out: every season
+  season: z
+    .string()
+    .regex(/^\d{4}$/, { error: "Use a year, like 2026" })
+    .optional(),
+  // Left out: every league
+  league: z.string().trim().min(1).optional(),
+  offset: z.coerce.number().int().min(0).default(0),
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+});
+
+export const pickemHistoryPickSchema = z.object({
+  season: z.string(),
+  league: z.string(),
+  matchday: z.number(),
+  homeTeam: z.string(),
+  awayTeam: z.string(),
+  kickoff: z.string(),
+  pick: pickChoiceSchema,
+  isCorrect: z.boolean().nullable(), // null until the match is scored
+  homeScore: z.number().nullable(), // null until the match has finished
+  awayScore: z.number().nullable(),
+  counts: pickCountsSchema, // everyone's picks, not only mine
+});
+export type PickemHistoryPick = z.infer<typeof pickemHistoryPickSchema>;
+
+export const pickemHistorySchema = z.object({
+  picks: z.array(pickemHistoryPickSchema),
+  hasMore: z.boolean(),
+});
+export type PickemHistory = z.infer<typeof pickemHistorySchema>;

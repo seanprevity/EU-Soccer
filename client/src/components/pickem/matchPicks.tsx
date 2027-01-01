@@ -1,7 +1,7 @@
 "use client";
 
 import type { PickChoice, PickemMatch } from "@epl/shared";
-import { choiceLabel, PICK_CHOICES } from "@/lib/pickem";
+import { describePick, PICK_CHOICES } from "@/lib/pickem";
 import { useGetMatchPicksQuery } from "@/state/api";
 
 // Who picked what, grouped by result. Only rendered when opened, so that's when it loads.
@@ -27,8 +27,7 @@ export function MatchPicks({
 
   const total = counts.home + counts.draw + counts.away;
   // The API sends a limited number of names
-  const isCutShort =
-    picks !== undefined && !isFetching && picks.length < total;
+  const isCutShort = picks !== undefined && !isFetching && picks.length < total;
 
   return (
     <div
@@ -57,7 +56,7 @@ export function MatchPicks({
           {PICK_CHOICES.map((choice) => (
             <div key={choice} className="min-w-0">
               <h3 className="font-semibold break-words">
-                {choiceLabel(match, choice)}
+                {describePick(match, choice)}
               </h3>
               <ul className="mt-1 max-h-60 overflow-y-auto">
                 {names[choice].map((name) => (

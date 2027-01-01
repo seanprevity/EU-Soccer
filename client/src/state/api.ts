@@ -58,6 +58,10 @@ import {
   MyPick,
   myPickSchema,
   PickChoice,
+  PickemHistory,
+  pickemHistorySchema,
+  PickemRecord,
+  pickemRecordSchema,
   Profile,
   profileSchema,
   UserPick,
@@ -121,6 +125,7 @@ export const api = createApi({
     "matchweek",
     "matchPicks",
     "myPicks",
+    "myRecord",
   ],
   endpoints: (build) => ({
     // gets standings for a specific league + season
@@ -649,6 +654,39 @@ export const api = createApi({
       providesTags: ["myPicks"],
     }),
 
+    // how many of the signed-in user's picks were right, by season and league
+    getPickemRecord: build.query<PickemRecord[], void>({
+      query: () => ({
+        url: `/me/pickem-record`,
+        method: "GET",
+        credentials: "include",
+      }),
+      transformResponse: (raw: unknown) =>
+        z.array(pickemRecordSchema).parse(raw),
+      providesTags: ["myRecord"],
+    }),
+
+    // the signed-in user's picks, newest first. Each page starts where the last ended.
+    getPickemHistory: build.infiniteQuery<
+      PickemHistory,
+      { season?: string; league?: string },
+      number
+    >({
+      infiniteQueryOptions: {
+        initialPageParam: 0,
+        getNextPageParam: (lastPage, _pages, lastOffset) =>
+          lastPage.hasMore ? lastOffset + lastPage.picks.length : undefined,
+      },
+      query: ({ queryArg, pageParam }) => ({
+        url: `/me/pickem-history`,
+        method: "GET",
+        params: { ...queryArg, offset: pageParam },
+        credentials: "include",
+      }),
+      transformResponse: (raw: unknown) => pickemHistorySchema.parse(raw),
+      providesTags: ["myRecord"],
+    }),
+
     // saves, changes or removes a pick
     setPick: build.mutation<void, PickChange>({
       query: ({ fixtureId, to }) => ({
@@ -659,7 +697,9 @@ export const api = createApi({
       }),
       // A failed save means we may be out of date (the match kicked off, say), so refetch it all
       invalidatesTags: (_result, error) =>
-        error ? ["matchweek", "myPicks", "matchPicks"] : ["matchPicks"],
+        error
+          ? ["matchweek", "myPicks", "matchPicks", "myRecord"]
+          : ["matchPicks", "myRecord"],
       async onQueryStarted(change, { dispatch, queryFulfilled }) {
         const { league, matchday, homeTeam, awayTeam } = change;
 
@@ -778,6 +818,8 @@ export const {
   useGetMatchweekQuery,
   useGetMatchPicksQuery,
   useGetMyPicksQuery,
+  useGetPickemRecordQuery,
+  useGetPickemHistoryInfiniteQuery,
   useSetPickMutation,
   useGetProfileQuery,
   useSetUsernameMutation,

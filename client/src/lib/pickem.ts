@@ -2,7 +2,9 @@ import {
   apiErrorSchema,
   type MyPick,
   type PickChoice,
+  type PickemHistoryPick,
   type PickemMatch,
+  type PickemRecord,
   type Standing,
 } from "@epl/shared";
 import { LEAGUES } from "@/lib/utils";
@@ -15,14 +17,30 @@ export function leagueFromParam(param: string | null): string {
   return LEAGUES.includes(league) ? league : LEAGUES[0];
 }
 
-export function choiceLabel(match: PickemMatch, choice: PickChoice): string {
+type Teams = { homeTeam: string; awayTeam: string };
+
+// A pick in words: "Arsenal " or "Draw"
+export function describePick(match: Teams, choice: PickChoice): string {
   if (choice === "home") return match.homeTeam;
   if (choice === "away") return match.awayTeam;
   return "Draw";
 }
 
+// In the visitor's own time zone
+export function formatKickoff(kickoff: string): string {
+  return new Date(kickoff).toLocaleString([], {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 // Which pick was right, or null until the match has finished
-export function getResult(match: PickemMatch): PickChoice | null {
+export function getResult(
+  match: Pick<PickemMatch, "homeScore" | "awayScore">,
+): PickChoice | null {
   const { homeScore, awayScore } = match;
   if (homeScore === null || awayScore === null) return null;
   if (homeScore > awayScore) return "home";
@@ -62,6 +80,42 @@ export function countCorrect(matches: PickemMatch[], picks: MyPick[]) {
     if (myPick === result) correct++;
   }
   return { correct, scored };
+}
+
+export type Totals = { correct: number; scored: number; waiting: number };
+
+export function addRecords(records: PickemRecord[]): Totals {
+  const totals: Totals = { correct: 0, scored: 0, waiting: 0 };
+  for (const { correct, scored, waiting } of records) {
+    totals.correct += correct;
+    totals.scored += scored;
+    totals.waiting += waiting;
+  }
+  return totals;
+}
+
+export type PickGroup = {
+  season: string;
+  league: string;
+  matchday: number;
+  picks: PickemHistoryPick[];
+};
+
+// Groups picks by season, league and matchweek, in the order each group first appears.
+// Leagues play at the same times, so a group's picks aren't always next to each other.
+export function groupPicks(picks: PickemHistoryPick[]): PickGroup[] {
+  const groups = new Map<string, PickGroup>();
+  for (const pick of picks) {
+    const { season, league, matchday } = pick;
+    const key = `${season}|${league}|${matchday}`;
+    let group = groups.get(key);
+    if (!group) {
+      group = { season, league, matchday, picks: [] };
+      groups.set(key, group);
+    }
+    group.picks.push(pick);
+  }
+  return [...groups.values()];
 }
 
 // The API writes its 409 messages for people to read. Anything else gets our own words.

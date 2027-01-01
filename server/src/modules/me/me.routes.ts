@@ -11,6 +11,8 @@ import {
 import { favoriteLeagueSchemas, favoriteTeamSchemas } from "./me.schemas";
 import {
   getMyPicks,
+  getPickemHistory,
+  getPickemRecord,
   getProfile,
   removePick,
   savePick,
@@ -18,6 +20,7 @@ import {
 } from "../pickem/pickem.controller";
 import {
   getMyPicksSchemas,
+  getPickemHistorySchemas,
   removePickSchemas,
   savePickSchemas,
   saveProfileSchemas,
@@ -56,5 +59,12 @@ router.put("/profile", validate(saveProfileSchemas), saveProfile);
 router.get("/picks", validate(getMyPicksSchemas), getMyPicks);
 router.put("/picks/:fixtureId", validate(savePickSchemas), savePick);
 router.delete("/picks/:fixtureId", validate(removePickSchemas), removePick);
+
+router.get("/pickem-record", getPickemRecord);
+router.get(
+  "/pickem-history",
+  validate(getPickemHistorySchemas),
+  getPickemHistory,
+);
 
 export default router;

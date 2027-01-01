@@ -4,6 +4,7 @@ import {
   matchweekQuerySchema,
   myPicksQuerySchema,
   pickBodySchema,
+  pickemHistoryQuerySchema,
   profileBodySchema,
 } from "@epl/shared";
 import { RequestSchemas } from "../../middleware/validation";
@@ -23,6 +24,10 @@ export const removePickSchemas = {
 
 export const getMyPicksSchemas = {
   query: myPicksQuerySchema,
+} satisfies RequestSchemas;
+
+export const getPickemHistorySchemas = {
+  query: pickemHistoryQuerySchema,
 } satisfies RequestSchemas;
 
 export const getMatchweekSchemas = {
