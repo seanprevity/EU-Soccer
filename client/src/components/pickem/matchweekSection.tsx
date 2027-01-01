@@ -4,15 +4,16 @@ import { useState } from "react";
 import type { Matchweek, MyPick } from "@epl/shared";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { countCorrect, findMyPick } from "@/lib/pickem";
+import { countCorrect, findMyPick, getRecords } from "@/lib/pickem";
+import { genCurrentSeason } from "@/lib/utils";
 import {
   useGetMatchweekQuery,
   useGetMyPicksQuery,
   useGetProfileQuery,
   useGetSessionQuery,
+  useGetStandingsQuery,
 } from "@/state/api";
 import { MatchRow } from "./matchRow";
-import { PlayerBar } from "./playerBar";
 
 const NO_PICKS: MyPick[] = [];
 
@@ -87,6 +88,12 @@ export function MatchweekSection({ league }: { league: string }) {
     { skip: !user || matchday === null },
   );
 
+  // Not in the list below: the page works without the records
+  const { currentData: standings } = useGetStandingsQuery({
+    league,
+    season: genCurrentSeason(),
+  });
+
   const queries = [matchweekQuery, sessionQuery, profileQuery, picksQuery];
   const failed = queries.filter((q) => q.isError && !q.currentData);
 
@@ -127,13 +134,12 @@ export function MatchweekSection({ league }: { league: string }) {
 
   const myPicks = picksQuery.currentData ?? NO_PICKS;
   const username = profileQuery.currentData?.username ?? null;
+  const records = getRecords(standings ?? []);
   const { correct, scored } = countCorrect(matchweek.matches, myPicks);
 
   return (
     <section className={card}>
       <MatchweekNav matchweek={matchweek} onChange={setRequested} />
-
-      {username !== null && <PlayerBar username={username} />}
 
       {scored > 0 && (
         <p className="mt-2 text-center text-sm font-semibold">
@@ -155,6 +161,7 @@ export function MatchweekSection({ league }: { league: string }) {
               isSignedIn={Boolean(user)}
               username={username}
               isRefreshing={matchweekQuery.isFetching || picksQuery.isFetching}
+              records={records}
             />
           ))}
         </ul>

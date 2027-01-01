@@ -18,19 +18,28 @@ type MutationMessages = {
   error: string;
 };
 
-export const withToast = async <T>(
-  mutationFn: Promise<T>,
+// RTK Query puts the response's status inside `error`
+function isNotFound(failure: unknown): boolean {
+  const { error } = failure as { error?: { status?: unknown } };
+  return error?.status === 404;
+}
+
+// Shows a message when a request finishes. It doesn't pass the error on: nothing is
+// waiting to catch it there, and the component using the request already gets it.
+export const withToast = async (
+  request: Promise<unknown>,
   messages: Partial<MutationMessages>,
-) => {
+): Promise<void> => {
   const { success, error } = messages;
 
   try {
-    const result = await mutationFn;
+    await request;
     if (success) toast.success(success);
-    return result;
-  } catch (err) {
-    if (error) toast.error(error);
-    throw err;
+  } catch (failure) {
+    // 404 means there's no such data (two teams that never met, say), which pages handle themselves
+    if (isNotFound(failure)) return;
+    // The ID stops the same message from stacking up
+    if (error) toast.error(error, { id: error });
   }
 };
 

@@ -4,15 +4,16 @@ import { useId, useState, type FormEvent } from "react";
 import { usernameSchema } from "@epl/shared";
 import { Button } from "@/components/ui/button";
 import { getErrorMessage } from "@/lib/pickem";
+import { cn } from "@/lib/utils";
 import { useSetUsernameMutation } from "@/state/api";
 
 export function UsernameForm({
-  initialName = "",
+  initialName,
   submitLabel,
   onSaved,
   onCancel,
 }: {
-  initialName?: string;
+  initialName: string;
   submitLabel: string;
   onSaved: () => void;
   onCancel: () => void;
@@ -45,20 +46,13 @@ export function UsernameForm({
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      noValidate
-      className="mt-3 rounded-md bg-gray-100 p-3 text-sm dark:bg-gray-700"
-    >
-      <label htmlFor={`${id}-name`} className="font-semibold">
-        Choose a username
-      </label>
-      <p
-        id={`${id}-help`}
-        className="mt-1 text-xs text-gray-600 dark:text-gray-300"
+    <form onSubmit={handleSubmit} noValidate className="text-sm">
+      <label
+        htmlFor={`${id}-name`}
+        className="text-xs font-semibold text-gray-700 dark:text-gray-300"
       >
-        Everyone can see it next to your picks. You can change it later.
-      </p>
+        Username
+      </label>
       <input
         id={`${id}-name`}
         value={name}
@@ -70,26 +64,39 @@ export function UsernameForm({
         aria-describedby={`${id}-help ${id}-error`}
         aria-invalid={error !== null}
         // 16px text, or iPhones zoom in on focus
-        className="mt-2 w-full rounded border border-gray-400 bg-white px-3 py-2 text-base dark:border-gray-500 dark:bg-gray-800"
+        className={cn(
+          "mt-1 h-10 w-full rounded-md border border-gray-300 bg-white px-3 text-base transition outline-none focus:border-[#38003c] focus:ring-2 focus:ring-[#38003c]/25 dark:border-gray-600 dark:bg-gray-900 dark:focus:border-indigo-400 dark:focus:ring-indigo-400/30",
+          error !== null && "border-red-600 dark:border-red-400",
+        )}
       />
+      <p
+        id={`${id}-help`}
+        className="mt-1.5 text-xs text-gray-600 dark:text-gray-400"
+      >
+        3 to 20 letters, numbers or underscores.
+      </p>
       <p
         id={`${id}-error`}
         role="alert"
-        className="mt-1 text-red-700 dark:text-red-300"
+        className="mt-1 text-xs font-medium text-red-700 dark:text-red-300"
       >
         {error}
       </p>
-      <div className="mt-2 flex gap-2">
-        <Button type="submit" aria-disabled={isSaving} className="cursor-pointer">
-          {isSaving ? "Saving…" : submitLabel}
-        </Button>
+      <div className="mt-4 flex justify-end gap-2">
         <Button
           type="button"
           variant="ghost"
           onClick={onCancel}
-          className="cursor-pointer"
+          className="cursor-pointer dark:hover:bg-gray-700"
         >
           Cancel
+        </Button>
+        <Button
+          type="submit"
+          aria-disabled={isSaving}
+          className="cursor-pointer bg-[#38003c] text-white hover:bg-[#38003c]/90 dark:bg-indigo-500 dark:hover:bg-indigo-400"
+        >
+          {isSaving ? "Saving…" : submitLabel}
         </Button>
       </div>
     </form>

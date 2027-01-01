@@ -160,6 +160,22 @@ export const matchColors = (homeTeam: string, awayTeam: string) => {
   };
 };
 
+// Black clubs would vanish on a dark card, so those use their lighter colour
+const visibleOnDark = (team: string, color: string) => {
+  if (luminance(color) >= 0.01) return color;
+  const { primary, secondary } = getTeamColors(team);
+  return luminance(primary) > luminance(secondary) ? primary : secondary;
+};
+
+// colors for a fixture, on a near-black background
+export const matchColorsOnDark = (homeTeam: string, awayTeam: string) => {
+  const { home, away } = matchColors(homeTeam, awayTeam);
+  return {
+    home: visibleOnDark(homeTeam, home.bg),
+    away: visibleOnDark(awayTeam, away.bg),
+  };
+};
+
 // Outline club colours that would vanish into the panel: near-white in light mode
 export const edgeFor = (hex: string) =>
   cn(luminance(hex) > 0.8 && "ring-1 ring-inset ring-gray-300 dark:ring-0");

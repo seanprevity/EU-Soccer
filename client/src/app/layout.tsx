@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
+import { Toaster } from "sonner";
 import "./globals.css";
 import Providers from "./providers";
 import Navbar from "@/components/navbar/navbar";
@@ -58,6 +59,8 @@ export default function RootLayout({
           <Navbar />
           {children}
         </Providers>
+        {/* Shows the messages from withToast. Dark, like the rest of the site. */}
+        <Toaster theme="dark" richColors closeButton />
       </body>
     </html>
   );
