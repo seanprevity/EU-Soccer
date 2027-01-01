@@ -10,3 +10,7 @@ export function teamHref(team: string): string {
 export function leagueHref(league: string): string {
   return `/league/${toSlug(league)}`;
 }
+
+export function pickemHref(league: string): string {
+  return `/pickem?league=${toSlug(league)}`;
+}

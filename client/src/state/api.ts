@@ -53,11 +53,31 @@ import {
   favoritesSchema,
   SearchResults,
   searchResultsSchema,
+  Matchweek,
+  matchweekSchema,
+  MyPick,
+  myPickSchema,
+  PickChoice,
+  Profile,
+  profileSchema,
+  UserPick,
+  userPickSchema,
 } from "@epl/shared";
 import { withToast } from "@/lib/utils";
 import { z } from "zod";
 
 export type SessionUser = { id: string; name: string; email: string };
+
+// One change to my picks. null means no pick.
+export type PickChange = {
+  league: string;
+  matchday: number;
+  fixtureId: number;
+  homeTeam: string;
+  awayTeam: string;
+  from: PickChoice | null;
+  to: PickChoice | null;
+};
 
 const fetchFromApi = fetchBaseQuery({
   baseUrl: process.env.NEXT_PUBLIC_BASE_API_URL,
@@ -98,6 +118,9 @@ export const api = createApi({
     "teams",
     "squad",
     "simulation",
+    "matchweek",
+    "matchPicks",
+    "myPicks",
   ],
   endpoints: (build) => ({
     // gets standings for a specific league + season
@@ -586,6 +609,137 @@ export const api = createApi({
         });
       },
     }),
+
+    // one matchweek of a league. Without a matchday, the current one.
+    getMatchweek: build.query<Matchweek, { league: string; matchday?: number }>(
+      {
+        query: ({ league, matchday }) => ({
+          url: `/pickem/matchweek`,
+          method: "GET",
+          params: { league, matchday },
+        }),
+        transformResponse: (raw: unknown) => matchweekSchema.parse(raw),
+        providesTags: ["matchweek"],
+      },
+    ),
+
+    // who picked what for one match
+    getMatchPicks: build.query<
+      UserPick[],
+      { league: string; homeTeam: string; awayTeam: string }
+    >({
+      query: (params) => ({
+        url: `/pickem/match-picks`,
+        method: "GET",
+        params,
+      }),
+      transformResponse: (raw: unknown) => z.array(userPickSchema).parse(raw),
+      providesTags: ["matchPicks"],
+    }),
+
+    // the signed-in user's picks for one matchweek
+    getMyPicks: build.query<MyPick[], { league: string; matchday: number }>({
+      query: (params) => ({
+        url: `/me/picks`,
+        method: "GET",
+        params,
+        credentials: "include",
+      }),
+      transformResponse: (raw: unknown) => z.array(myPickSchema).parse(raw),
+      providesTags: ["myPicks"],
+    }),
+
+    // saves, changes or removes a pick
+    setPick: build.mutation<void, PickChange>({
+      query: ({ fixtureId, to }) => ({
+        url: `/me/picks/${fixtureId}`,
+        method: to === null ? "DELETE" : "PUT",
+        body: to === null ? undefined : { pick: to },
+        credentials: "include",
+      }),
+      // A failed save means we may be out of date (the match kicked off, say), so refetch it all
+      invalidatesTags: (_result, error) =>
+        error ? ["matchweek", "myPicks", "matchPicks"] : ["matchPicks"],
+      async onQueryStarted(change, { dispatch, queryFulfilled }) {
+        const { league, matchday, homeTeam, awayTeam } = change;
+
+        function movePick(from: PickChoice | null, to: PickChoice | null) {
+          dispatch(
+            api.util.updateQueryData(
+              "getMyPicks",
+              { league, matchday },
+              (picks) => {
+                const others = picks.filter(
+                  (p) => p.homeTeam !== homeTeam || p.awayTeam !== awayTeam,
+                );
+                if (to !== null) {
+                  others.push({
+                    homeTeam,
+                    awayTeam,
+                    pick: to,
+                    isCorrect: null,
+                  });
+                }
+                return others;
+              },
+            ),
+          );
+
+          // The current matchweek can be cached twice: with its number, and without
+          for (const args of [{ league }, { league, matchday }]) {
+            dispatch(
+              api.util.updateQueryData("getMatchweek", args, (matchweek) => {
+                for (const match of matchweek.matches) {
+                  if (match.fixtureId !== change.fixtureId) continue;
+                  if (from !== null) match.counts[from]--;
+                  if (to !== null) match.counts[to]++;
+                }
+              }),
+            );
+          }
+        }
+
+        // Show the change straight away, and reverse it if the request fails.
+        // Not with undo(): that would also drop a pick made on another match in the meantime.
+        movePick(change.from, change.to);
+        try {
+          await queryFulfilled;
+        } catch {
+          movePick(change.to, change.from);
+        }
+      },
+    }),
+
+    // the signed-in user's username (null until they choose one)
+    getProfile: build.query<Profile, void>({
+      query: () => ({
+        url: `/me/profile`,
+        method: "GET",
+        credentials: "include",
+      }),
+      transformResponse: (raw: unknown) => profileSchema.parse(raw),
+    }),
+
+    setUsername: build.mutation<Profile, { username: string }>({
+      query: (body) => ({
+        url: `/me/profile`,
+        method: "PUT",
+        body,
+        credentials: "include",
+      }),
+      transformResponse: (raw: unknown) => profileSchema.parse(raw),
+      invalidatesTags: ["matchPicks"], // those lists show usernames
+      async onQueryStarted(_, { dispatch, queryFulfilled }) {
+        try {
+          const { data: profile } = await queryFulfilled;
+          dispatch(
+            api.util.updateQueryData("getProfile", undefined, () => profile),
+          );
+        } catch {
+          // The form shows the error
+        }
+      },
+    }),
   }),
 });
 
@@ -621,6 +775,12 @@ export const {
   useGetSessionQuery,
   useGetFavoritesQuery,
   useSetFavoriteMutation,
+  useGetMatchweekQuery,
+  useGetMatchPicksQuery,
+  useGetMyPicksQuery,
+  useSetPickMutation,
+  useGetProfileQuery,
+  useSetUsernameMutation,
 } = api;
 
 export const { endpoints } = api;
