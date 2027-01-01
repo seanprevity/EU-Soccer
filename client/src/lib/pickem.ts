@@ -3,6 +3,7 @@ import {
   type MyPick,
   type PickChoice,
   type PickemMatch,
+  type Standing,
 } from "@epl/shared";
 import { LEAGUES } from "@/lib/utils";
 
@@ -37,6 +38,16 @@ export function findMyPick(
     if (homeTeam === match.homeTeam && awayTeam === match.awayTeam) return pick;
   }
   return null;
+}
+
+// Each team's wins, draws and losses this season: "12W 3D 4L"
+export function getRecords(standings: Standing[]): Map<string, string> {
+  const records = new Map<string, string>();
+  for (const { name, type, won, draw, lost } of standings) {
+    // The table also has separate home and away rows
+    if (type === "TOTAL") records.set(name, `${won}W ${draw}D ${lost}L`);
+  }
+  return records;
 }
 
 // Uses the final scores, like the rows do, because the server marks picks up to a few hours later

@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { User } from "lucide-react";
+import { UsernameDialog } from "@/components/pickem/usernameDialog";
 import { useGetSessionQuery } from "@/state/api";
 import Dropdown from "./dropdown";
 
@@ -23,6 +25,7 @@ function PrivacyLink() {
 export default function AccountMenu() {
   const pathname = usePathname();
   const { data: user, isLoading } = useGetSessionQuery();
+  const [isChangingUsername, setIsChangingUsername] = useState(false);
 
   // Holds the space while loading, so the navbar doesn't jump
   if (isLoading) {
@@ -48,27 +51,45 @@ export default function AccountMenu() {
   }
 
   return (
-    <Dropdown
-      label="Your account"
-      trigger={user.name.charAt(0).toUpperCase()}
-      triggerClassName={triggerClass}
-    >
-      <div className="border-b border-gray-200 px-2.5 pb-2 pt-1 dark:border-gray-700">
-        <p className="truncate text-[13px] font-semibold text-gray-900 dark:text-gray-100">
-          {user.name}
-        </p>
-        <p className="truncate text-xs text-gray-500 dark:text-gray-400">
-          {user.email}
-        </p>
-      </div>
-      <div className="mt-1">
-        <PrivacyLink />
-      </div>
-      <form action="/auth/logout" method="post">
-        <button type="submit" className={itemClass}>
-          Sign out
-        </button>
-      </form>
-    </Dropdown>
+    <>
+      <Dropdown
+        label="Your account"
+        trigger={user.name.charAt(0).toUpperCase()}
+        triggerClassName={triggerClass}
+      >
+        <div className="border-b border-gray-200 px-2.5 pb-2 pt-1 dark:border-gray-700">
+          <p className="truncate text-[13px] font-semibold text-gray-900 dark:text-gray-100">
+            {user.name}
+          </p>
+          <p className="truncate text-xs text-gray-500 dark:text-gray-400">
+            {user.email}
+          </p>
+        </div>
+        <div className="mt-1">
+          <button
+            type="button"
+            onClick={() => setIsChangingUsername(true)}
+            className={itemClass}
+          >
+            Change username
+          </button>
+          <PrivacyLink />
+        </div>
+        <form action="/auth/logout" method="post">
+          <button type="submit" className={itemClass}>
+            Sign out
+          </button>
+        </form>
+      </Dropdown>
+
+      {/* Outside the dropdown, which closes when something in it is clicked */}
+      {isChangingUsername && (
+        <UsernameDialog
+          title="Change username"
+          submitLabel="Save"
+          onClose={() => setIsChangingUsername(false)}
+        />
+      )}
+    </>
   );
 }

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Trophy } from "lucide-react";
 import AccountMenu from "./accountMenu";
 import { FavoriteLeaguesMenu, FavoriteTeamsMenu } from "./favoritesMenu";
 import SearchBar from "./searchBar";
@@ -30,6 +31,21 @@ function HomeTabs({ className }: { className?: string }) {
   );
 }
 
+// Only the icon on phones, where there isn't room for the words
+function PickemLink({ isCurrent }: { isCurrent: boolean }) {
+  return (
+    <Link
+      href="/pickem"
+      aria-label="Pick 'em"
+      aria-current={isCurrent ? "page" : undefined}
+      className="mr-auto flex h-7 shrink-0 items-center gap-1.5 rounded-md bg-white/10 px-1.5 text-[13px] font-medium text-white/85 no-underline transition-colors hover:bg-gray-950 hover:text-white sm:px-2"
+    >
+      <Trophy aria-hidden="true" className="size-4 sm:size-3.5" />
+      <span className="hidden sm:inline">Pick &apos;em</span>
+    </Link>
+  );
+}
+
 export default function Navbar() {
   const pathname = usePathname();
   const isHome = pathname === "/";
@@ -45,14 +61,15 @@ export default function Navbar() {
     >
       <nav
         aria-label="Main"
-        className="relative mx-auto flex h-(--navbar-height) max-w-[1464px] items-center gap-1 px-4 sm:gap-2 md:px-8"
+        className="relative mx-auto flex h-(--navbar-height) max-w-[1464px] items-center gap-0.5 px-3 sm:gap-2 sm:px-4 md:px-8"
       >
         <Link
           href="/"
-          className="mr-auto min-w-0 truncate text-sm font-bold tracking-tight text-white no-underline transition-opacity hover:opacity-85 sm:text-base"
+          className="min-w-0 truncate text-sm font-bold tracking-tight text-white no-underline transition-opacity hover:opacity-85 sm:text-base"
         >
           EU Football Stats
         </Link>
+        <PickemLink isCurrent={pathname === "/pickem"} />
 
         {isHome && (
           <HomeTabs className="absolute left-1/2 hidden -translate-x-1/2 xl:flex" />

@@ -23,6 +23,11 @@ export function PickemView() {
         <h1 className="text-center text-2xl font-bold text-[#38003c] md:text-3xl dark:text-gray-200">
           Pick &apos;em
         </h1>
+        <p className="mx-auto max-w-xl text-center text-sm text-balance text-gray-600 dark:text-gray-300">
+          Pick a winner or a draw for each match before it kicks off. Every
+          correct pick is worth 1 point. To change your pick, click another
+          result. To remove it, click it again.
+        </p>
 
         <SegmentedTabs
           options={LEAGUE_TABS}

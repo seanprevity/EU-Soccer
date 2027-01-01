@@ -1,16 +1,20 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { PickChoice, PickemMatch } from "@epl/shared";
 import { Check, Lock, X } from "lucide-react";
 import { hasKickedOff, useHasKickedOff } from "@/hooks/useHasKickedOff";
 import { pickemHref } from "@/lib/links";
-import { getErrorMessage, getResult, PICK_CHOICES } from "@/lib/pickem";
+import {
+  choiceLabel,
+  getErrorMessage,
+  getResult,
+  PICK_CHOICES,
+} from "@/lib/pickem";
 import { useSetPickMutation } from "@/state/api";
-import { MatchPicks } from "./matchPicks";
 import { PickButton } from "./pickButton";
-import { UsernameForm } from "./usernameForm";
+import { UsernameDialog } from "./usernameDialog";
 
 // In the visitor's own time zone
 function formatKickoff(kickoff: string): string {
@@ -71,6 +75,7 @@ export function MatchRow({
   isSignedIn,
   username,
   isRefreshing,
+  records,
 }: {
   league: string;
   matchday: number;
@@ -79,17 +84,16 @@ export function MatchRow({
   isSignedIn: boolean;
   username: string | null;
   isRefreshing: boolean;
+  records: Map<string, string>; // by team
 }) {
   const router = useRouter();
-  const picksId = useId();
-  const { fixtureId, homeTeam, awayTeam, counts } = match;
+  const { fixtureId, homeTeam, awayTeam } = match;
 
   // The shared key keeps "still saving" true if the row is closed and reopened meanwhile
   const [setPick, { isLoading: isSaving }] = useSetPickMutation({
     fixedCacheKey: `pick|${league}|${homeTeam}|${awayTeam}`,
   });
   const [error, setError] = useState<string | null>(null);
-  const [isShowingPicks, setIsShowingPicks] = useState(false);
   // What they clicked before having a username. Saved once they've chosen one.
   const [waitingPick, setWaitingPick] = useState<PickChoice | null>(null);
 
@@ -99,7 +103,6 @@ export function MatchRow({
     match.isLocked || started || result !== null || fixtureId === null;
   // A refresh in progress would overwrite a pick made now
   const isBusy = isSaving || isRefreshing;
-  const total = counts.home + counts.draw + counts.away;
 
   async function savePick(to: PickChoice | null) {
     if (fixtureId === null) return;
@@ -136,7 +139,6 @@ export function MatchRow({
   }
 
   function handleUsernameSaved() {
-    setWaitingPick(null);
     if (waitingPick !== null) void savePick(waitingPick);
   }
 
@@ -157,8 +159,9 @@ export function MatchRow({
             key={choice}
             match={match}
             choice={choice}
+            record={records.get(choiceLabel(match, choice))}
             isMine={choice === myPick}
-            isResult={choice === result}
+            result={result}
             isLocked={isLocked}
             isBusy={isBusy}
             onClick={() => handleClick(choice)}
@@ -175,35 +178,19 @@ export function MatchRow({
         </p>
       )}
 
-      {waitingPick !== null && username === null && (
-        <UsernameForm
+      {waitingPick !== null && (
+        <UsernameDialog
+          title="Choose a username"
           submitLabel="Save and pick"
           onSaved={handleUsernameSaved}
-          onCancel={() => setWaitingPick(null)}
+          onClose={() => setWaitingPick(null)}
         />
       )}
 
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-gray-600 dark:text-gray-300">
-        <span>
-          {total} {total === 1 ? "pick" : "picks"}
-        </span>
-        {result !== null && myPick !== null && (
+      {result !== null && myPick !== null && (
+        <div className="mt-2 flex justify-center text-xs">
           <MyResult isCorrect={myPick === result} />
-        )}
-        <button
-          type="button"
-          aria-expanded={isShowingPicks}
-          aria-controls={isShowingPicks ? picksId : undefined}
-          aria-label={`${isShowingPicks ? "Hide" : "See"} picks for ${homeTeam} vs ${awayTeam}`}
-          onClick={() => setIsShowingPicks(!isShowingPicks)}
-          className="cursor-pointer rounded px-1 py-1 font-medium text-[#38003c] underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-gray-500 dark:text-indigo-300"
-        >
-          {isShowingPicks ? "Hide picks" : "See picks"}
-        </button>
-      </div>
-
-      {isShowingPicks && (
-        <MatchPicks id={picksId} league={league} match={match} />
+        </div>
       )}
     </li>
   );

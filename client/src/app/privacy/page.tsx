@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = { title: "Privacy policy" };
 
 const CONTACT_EMAIL = "trlives1@gmail.com";
-const LAST_UPDATED = "December 31, 2026";
+const LAST_UPDATED = "January 1, 2027";
 
 function Section({
   title,
@@ -47,7 +47,8 @@ export default function PrivacyPage() {
           </p>
           <p>
             <strong>What you save here:</strong> your favorite teams and
-            leagues.
+            leagues and, if you play Pick &apos;em, your username, your picks
+            and whether they were right.
           </p>
           <p>
             <strong>Technical records:</strong> your sign-in sessions and our
@@ -56,10 +57,19 @@ export default function PrivacyPage() {
           </p>
         </Section>
 
+        <Section title="What other people can see">
+          <p>
+            Your Pick &apos;em username and picks are public. Anyone can see
+            them, even without an account, so choose a username you&apos;re
+            happy to share. We don&apos;t show other people your name, email
+            address, profile picture or favorites.
+          </p>
+        </Section>
+
         <Section title="How we use it">
           <p>
-            To sign you in, show your favorites, keep the site working and
-            secure, and fix problems. We don&apos;t sell your information, use
+            To sign you in, show your favorites, run Pick &apos;em, keep the
+            site working and secure, and fix problems. We don&apos;t sell your information, use
             it for advertising, or use it to train AI models.
           </p>
           <p>
@@ -86,14 +96,15 @@ export default function PrivacyPage() {
 
         <Section title="How long we keep it">
           <p>
-            Your account and favorites are kept until you ask us to delete them.
-            Server logs are kept for a limited time.
+            Your account, favorites, username and picks are kept until you ask
+            us to delete them. Server logs are kept for a limited time.
           </p>
         </Section>
 
         <Section title="Your choices">
           <p>
-            You can remove favorites at any time. To get a copy of your
+            You can remove favorites and change your username at any time. You
+            can change or remove a pick until its match kicks off. To get a copy of your
             information, or to delete your account and everything saved with it,
             email{" "}
             <a
