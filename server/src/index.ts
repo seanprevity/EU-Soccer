@@ -12,6 +12,7 @@ import teamsRoutes from "./modules/teams/teams.routes";
 import squadRoutes from "./modules/squads/squads.routes";
 import searchRoutes from "./modules/search/search.routes";
 import meRoutes from "./modules/me/me.routes";
+import pickemRoutes from "./modules/pickem/pickem.routes";
 import { env } from "./config/env";
 import { errorHandler, notFound } from "./middleware/errorHandler";
 import { startMetrics } from "./lib/metrics";
@@ -39,6 +40,7 @@ app.use("/teams", teamsRoutes);
 app.use("/squad", squadRoutes);
 app.use("/search", searchRoutes);
 app.use("/me", meRoutes);
+app.use("/pickem", pickemRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

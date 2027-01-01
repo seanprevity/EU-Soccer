@@ -9,6 +9,19 @@ import {
   removeFavoriteTeam,
 } from "./favorites.controller";
 import { favoriteLeagueSchemas, favoriteTeamSchemas } from "./me.schemas";
+import {
+  getMyPicks,
+  getProfile,
+  removePick,
+  savePick,
+  saveProfile,
+} from "../pickem/pickem.controller";
+import {
+  getMyPicksSchemas,
+  removePickSchemas,
+  savePickSchemas,
+  saveProfileSchemas,
+} from "../pickem/pickem.schemas";
 
 const router = express.Router();
 
@@ -36,5 +49,12 @@ router
   .all(validate(favoriteLeagueSchemas))
   .put(addFavoriteLeague)
   .delete(removeFavoriteLeague);
+
+router.get("/profile", getProfile);
+router.put("/profile", validate(saveProfileSchemas), saveProfile);
+
+router.get("/picks", validate(getMyPicksSchemas), getMyPicks);
+router.put("/picks/:fixtureId", validate(savePickSchemas), savePick);
+router.delete("/picks/:fixtureId", validate(removePickSchemas), removePick);
 
 export default router;
