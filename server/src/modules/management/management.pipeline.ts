@@ -13,6 +13,7 @@ import {
   updateStandingsService,
 } from "./management.service";
 import { importEspnMatchesService } from "./management.espnService";
+import { scorePicksService } from "../pickem/scoring.service";
 import { withSpan } from "../../lib/span";
 
 // The parallel arrays in config/arrays
@@ -37,6 +38,7 @@ export const STEP = {
   squads: "Squads + top players + images",
   topPlayers: "Top players",
   images: "Player images",
+  picks: "Pick 'em scoring",
 } as const;
 export type StepName = (typeof STEP)[keyof typeof STEP];
 
@@ -156,6 +158,10 @@ export const runQuickUpdate = async (
     await runStep(results, STEP.upcoming, l.name, () =>
       updateFutureMatchesService(l.competitionCode, l.name),
     );
+
+  // Score picks against the saved results. One update covers every league,
+  // and it runs even if an import failed, to score whatever was saved.
+  await runStep(results, STEP.picks, "All leagues", scorePicksService);
 
   logSummary("Quick update", results, started);
   return results;

@@ -54,6 +54,8 @@ export const pickemMatchSchema = z.object({
   awayTeam: z.string(),
   kickoff: z.string(),
   isLocked: z.boolean(),
+  homeScore: z.number().nullable(), // null until the match has finished
+  awayScore: z.number().nullable(),
   counts: z.object({ home: z.number(), draw: z.number(), away: z.number() }),
 });
 export type PickemMatch = z.infer<typeof pickemMatchSchema>;

@@ -1,9 +1,15 @@
-import { and, asc, count, eq } from "drizzle-orm";
+import { and, asc, count, eq, inArray } from "drizzle-orm";
 import type { Matchweek, PickemMatch, UserPick } from "@epl/shared";
 import { curSeason } from "../../config/map";
-import { picks, profiles, upcomingMatches } from "../../../drizzle/schema";
+import {
+  matchStats,
+  picks,
+  profiles,
+  upcomingMatches,
+} from "../../../drizzle/schema";
 import { db } from "../../lib/db";
 import { withDbSpan, withSpan } from "../../lib/span";
+import { playedInSeason } from "./scoring.service";
 
 const MAX_USER_PICKS = 100;
 
@@ -45,6 +51,43 @@ export function findCurrentMatchday(fixtures: Fixture[]): number | null {
     return busiest - 1;
   }
   return busiest;
+}
+
+// Fills in the final scores of the matches that have finished
+async function addFinalScores(
+  league: string,
+  matches: Map<string, PickemMatch>,
+): Promise<void> {
+  if (matches.size === 0) return;
+  const homeTeams = [...matches.values()].map((match) => match.homeTeam);
+
+  const results = await withDbSpan("matchStats", async (dbSpan) => {
+    const rows = await db
+      .select({
+        homeTeam: matchStats.homeTeam,
+        awayTeam: matchStats.awayTeam,
+        homeScore: matchStats.fthg,
+        awayScore: matchStats.ftag,
+      })
+      .from(matchStats)
+      .where(
+        and(
+          eq(matchStats.league, league),
+          inArray(matchStats.homeTeam, homeTeams),
+          playedInSeason(curSeason),
+        ),
+      );
+    dbSpan.setAttribute("db.response.returned_rows", rows.length);
+    return rows;
+  });
+
+  for (const { homeTeam, awayTeam, homeScore, awayScore } of results) {
+    // The query also returns these teams' other home games
+    const match = matches.get(`${homeTeam}|${awayTeam}`);
+    if (!match || homeScore === null || awayScore === null) continue;
+    match.homeScore = homeScore;
+    match.awayScore = awayScore;
+  }
 }
 
 // One matchweek of a league, with how many people picked each result
@@ -129,6 +172,8 @@ export const getMatchweekService = async (
           awayTeam: fixture.awayTeam,
           kickoff: fixture.matchDate,
           isLocked: fixture.matchDate <= now,
+          homeScore: null,
+          awayScore: null,
           counts: { home: 0, draw: 0, away: 0 },
         });
       }
@@ -144,12 +189,16 @@ export const getMatchweekService = async (
             awayTeam: row.awayTeam,
             kickoff: row.kickoff.toISOString(),
             isLocked: true,
+            homeScore: null,
+            awayScore: null,
             counts: { home: 0, draw: 0, away: 0 },
           };
           matches.set(key, match);
         }
         match.counts[row.pick] += row.total;
       }
+
+      await addFinalScores(league, matches);
 
       const sorted = [...matches.values()].sort((a, b) => {
         const byKickoff = a.kickoff.localeCompare(b.kickoff);
