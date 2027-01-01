@@ -114,6 +114,7 @@ export const updateFutureMatchesService = async (
           const home = map_team(match["homeTeam"]["shortName"]);
           const away = map_team(match["awayTeam"]["shortName"]);
           const date = new Date(match["utcDate"]);
+          const matchday: number | null = match["matchday"] ?? null;
           if (!home || !away || !date) {
             unmapped++;
             continue;
@@ -130,6 +131,7 @@ export const updateFutureMatchesService = async (
                   matchDate: date.toISOString(),
                   league: league,
                   season: seasonOfKickoff(date),
+                  matchday,
                 })
                 .onConflictDoUpdate({
                   target: [
@@ -138,7 +140,7 @@ export const updateFutureMatchesService = async (
                     upcomingMatches.homeTeam,
                     upcomingMatches.awayTeam,
                   ],
-                  set: { matchDate: date.toISOString() },
+                  set: { matchDate: date.toISOString(), matchday },
                 });
             },
             "INSERT",

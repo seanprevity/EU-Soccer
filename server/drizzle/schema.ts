@@ -17,6 +17,8 @@ import {
   uniqueIndex,
   uuid,
   pgSchema,
+  check,
+  boolean,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import type {
@@ -133,6 +135,7 @@ export const upcomingMatches = pgTable(
     league: text("League").notNull(),
     lineups: jsonb("lineups").$type<MatchLineups>(),
     season: text("season").notNull(),
+    matchday: integer("matchday"),
   },
   (table) => [
     foreignKey({
@@ -534,5 +537,90 @@ export const userFavoriteLeagues = pgTable(
     })
       .onUpdate("cascade")
       .onDelete("cascade"),
+  ],
+).enableRLS();
+
+export const profiles = pgTable(
+  "profiles",
+  {
+    userId: uuid("user_id")
+      .primaryKey()
+      .references(() => authUsers.id, { onDelete: "cascade" }),
+    username: text("username").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    check(
+      "profiles_username_check",
+      sql`${table.username} ~ '^[A-Za-z0-9_]{3,20}$'`,
+    ),
+    // "Sean" and "sean" count as the same name
+    uniqueIndex("profiles_username_lower_key").on(
+      sql`lower(${table.username})`,
+    ),
+  ],
+).enableRLS();
+
+export const picks = pgTable(
+  "picks",
+  {
+    // Points at profiles, so you need a username before you can pick
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => profiles.userId, { onDelete: "cascade" }),
+    league: text("league").notNull(),
+    season: text("season").notNull(),
+    matchday: integer("matchday").notNull(),
+    homeTeam: text("home_team").notNull(),
+    awayTeam: text("away_team").notNull(),
+    pick: text("pick").$type<"home" | "draw" | "away">().notNull(),
+    kickoff: timestamp("kickoff", { withTimezone: true }).notNull(),
+    isCorrect: boolean("is_correct"), // null until the match is scored
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    primaryKey({
+      columns: [
+        table.userId,
+        table.league,
+        table.season,
+        table.homeTeam,
+        table.awayTeam,
+      ],
+    }),
+    foreignKey({
+      columns: [table.league],
+      foreignColumns: [leagues.name],
+      name: "picks_league_fkey",
+    }).onUpdate("cascade"),
+    foreignKey({
+      columns: [table.homeTeam],
+      foreignColumns: [teams.teamName],
+      name: "picks_home_team_fkey",
+    }).onUpdate("cascade"),
+    foreignKey({
+      columns: [table.awayTeam],
+      foreignColumns: [teams.teamName],
+      name: "picks_away_team_fkey",
+    }).onUpdate("cascade"),
+    check("picks_pick_check", sql`${table.pick} in ('home', 'draw', 'away')`),
+    index("picks_fixture_idx").on(
+      table.league,
+      table.season,
+      table.homeTeam,
+      table.awayTeam,
+    ),
+    check("picks_matchday_check", sql`${table.matchday} > 0`),
+    index("picks_matchday_idx").on(table.league, table.season, table.matchday),
   ],
 ).enableRLS();
